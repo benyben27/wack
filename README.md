@@ -1,27 +1,92 @@
 # WACK
 
-English · [עברית](README.he.md)
+WACK lets Android apps on the Suzuki KR-7127M detect and communicate with Apple devices over USB.
 
-WACK is licensed under the GNU General Public License version 2 only ([GPL-2.0-only](LICENSE)).
+I wrote it to get wired Apple CarPlay working on my 2023 Suzuki Ignis with the stock Open Headunit APK and no dongle. Other apps may work too. I've only tested Open Headunit.
 
-WACK lets you use **wired Apple CarPlay through Open Headunit** on the Suzuki KR-7127M, without a dongle or a modified Open Headunit APK. Other apps that support wired CarPlay over USB may work too, but I haven't tested them.
+> [!WARNING]
+> **Install and test WACK only while parked.** The head unit can freeze completely and stay frozen until you power-cycle it. If this happens while driving, park safely before cycling power. Standby won't clear the freeze.
 
 ## Tested on
 
-- **2023 Suzuki Ignis** (Israeli market) · KR-7127M · Allwinner T3
-- Firmware `V8.2.3_20200527.092726_KED18-0395-GT`
-- Android 6.0.1 (API 23) · Linux `3.10.65 #156` · ARMv7
-- Open Headunit `4.2.0-beta1` (build 129), with Android Auto and CarPlay both enabled
+| Component | Tested configuration |
+| --- | --- |
+| Vehicle | 2023 Suzuki Ignis (Israeli market) |
+| Head unit | KR-7127M · Allwinner T3 · ARMv7 |
+| Firmware | `V8.2.3_20200527.092726_KED18-0395-GT` |
+| Android | 6.0.1 (API 23) |
+| Linux | `3.10.65 #156` |
+| Open Headunit | `4.2.0-beta1` (build 129), with Android Auto and CarPlay both enabled |
 
-## Why it needs a patch
+## Why I made WACK systemless
 
-1. **Android hides the iPhone.** Linux sees it, but the stock Android USB service filters out Apple devices. WACK changes that check in memory so apps can see the phone.
-2. **The kernel picks USB audio.** When the iPhone reconnects in CarPlay mode, the head unit selects configuration 2. The audio driver then blocks Open Headunit from selecting configuration 6. The chooser patch lets this iPhone start on configuration 1 instead, leaving Open Headunit free to select 6.
+I didn't want to find out the hard way whether the head unit checks firmware integrity, so WACK applies its patches in RAM without flashing the firmware or rewriting `/system`.
 
-I didn't want to find out the hard way whether the unit checks firmware integrity. Both USB patches run in RAM, without flashing or rewriting `/system`. A full reboot should clear them; waking from standby won't. That makes recovery easier, not risk-free. The unit froze during development. Test only while parked, and don't assume other firmware versions are compatible.
+The patches survive standby. A full reboot clears them. Enable **Apply after boot** to have WACK reapply them automatically.
 
-## A couple of things to know
+## Why it does what it does
 
-- **Generic USB handler:** enabled by default. It loads `kr_iphone_generic.ko apply=1`, verifies `/proc/modules`, and prints `/sys/module/kr_iphone_generic/parameters/stats`. The Advanced **NCM backport** option is also enabled by default; disabling it loads with `apply=1 ncm=0`.
-- **Latched** means an attempt was recorded, not that a crash was detected. The guard stays latched after success and requires manual re-arming.
-- **Debugging:** Wi-Fi ADB and `rootd` are not needed for CarPlay. Wi-Fi ADB defaults off but requests root access, and its network setting can survive a reboot. `rootd` allows commands to run as root and defaults **off**. Existing saved preferences are preserved. Leave both off for normal use.
+The head unit's firmware treats Apple devices differently in both Android and Linux, presumably for the built-in iPod integration.
+
+### Android USB service
+
+When an Apple device is plugged in, Linux detects it, but Android's USB service (`services.odex`) filters out Apple's vendor ID (`0x05AC`) before apps can see the device.
+
+WACK replaces `0x05AC` in that check with `0x73D8`, the vendor ID of Progeny Dental Equipment Specialists.
+
+If you do want to pair your Suzuki with their dental equipment, change the replacement vendor ID and build WACK yourself.
+
+### Generic iPhone USB handler
+
+When an iPhone reconnects in CarPlay mode, the stock kernel preferentially selects USB configuration 2. The audio driver claims an interface, blocking Open Headunit from switching to configuration 6.
+
+With the generic handler enabled, Linux uses its standard USB configuration selection logic. On the tested iPhone, Linux selects configuration 1, leaving Open Headunit free to switch to configuration 6.
+
+The kernel module (`kr_iphone_generic.ko`) bypasses Apple-specific checks in four kernel functions, restoring their standard Linux behavior.
+
+| Function | What changes with WACK |
+| --- | --- |
+| `usb_choose_configuration()` | Drops the preference for the legacy iPod audio configuration. |
+| `usb_get_configuration()` | Preserves the audio endpoint attributes reported by the iPhone. |
+| `usb_audio_probe()` | Restores standard ALSA sound card allocation instead of preferentially assigning card 4. |
+| `hidraw_connect()` | Uses numbered HID device names to avoid conflicts over `/dev/hidraw_ipod` on reconnect. |
+
+The Android framework patch applies to all Apple USB devices. The kernel module targets only devices with vendor ID `0x05AC` and product ID `0x12A8`. Other Apple devices retain their original kernel behavior.
+
+### CDC-NCM workaround
+
+During development, the head unit would sometimes freeze completely when I connected an iPhone. I traced the problem to a bug in the kernel's CDC-NCM driver and reproduced it in an emulator running the head unit's original kernel.
+
+If the driver fails to bind, it can leave work queued for a network device that no longer exists, potentially causing a kernel panic.
+
+The bug was [fixed upstream in 2016](https://github.com/torvalds/linux/commit/4d06dd537f95683aba3651098ae288b7cbff8274), and the fix was [backported to Linux 3.10.103](https://github.com/gregkh/linux/commit/82365cf607366c401a29bd19a4b0fb30783b1691). Unfortunately, this head unit runs Linux 3.10.65.
+
+I used the upstream fix and its backport as references only. WACK doesn't apply either patch.
+
+Since Open Headunit handles NCM networking in userspace, WACK prevents the kernel's CDC-NCM driver from binding to the iPhone's CarPlay network interfaces, avoiding the affected code path entirely.
+
+You can disable this workaround in **Advanced settings**.
+
+## Root access and debugging
+
+WACK uses Dirty COW (CVE-2016-5195) to obtain a temporary root shell, patch the Android USB service in memory and load the kernel module. It aborts if either of the two signatures it checks in `debuggerd` differs from the expected value.
+
+### ADB over Wi-Fi
+
+The ADB shell runs as the unprivileged `shell` user.
+
+### rootd
+
+I made `rootd` for testing and left it in for anyone who wants to dick around, debug, or even turn this into a proper root solution with a proper `su`.
+
+> [!WARNING]
+> `rootd` has no authentication. **Any local process that can connect to its Unix socket can run commands as root.** Leave it off unless you need it.
+
+Or don't. I'm not your mom.
+
+## License
+
+WACK is licensed under the GNU General Public License version 2 only ([GPL-2.0-only](LICENSE)).
+
+> [!NOTE]
+> **Latched** means WACK recorded a patch attempt. It doesn't indicate a crash. The guard stays latched even after a successful attempt and must be re-armed manually.
