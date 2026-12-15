@@ -1,0 +1,16 @@
+.gradle/
+build/
+*/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+captures/
+app/src/main/jniLibs/**/*.so
+native/*.ko
+native/*.o
+native/*.mod.c
+native/.*.cmd
+native/.tmp_versions/
+native/Module.symvers
+native/modules.order

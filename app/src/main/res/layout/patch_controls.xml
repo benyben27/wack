@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/SuzCard" android:layout_width="match_parent" android:layout_height="wrap_content">
+
+    <TextView style="@style/SuzHeading" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/guard_heading" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/status" style="@style/SuzHint" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:accessibilityLiveRegion="polite" />
+        <ImageView android:id="@+id/bootStatusChip" android:layout_width="40dp" android:layout_height="40dp"
+            android:visibility="gone" android:contentDescription="@null" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/warningBox" android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone">
+        <Button android:id="@+id/btnResetGuard" style="@style/SuzButton" android:text="@string/reset_guard" />
+    </LinearLayout>
+
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:layout_marginTop="12dp" android:background="#405366" />
+    <Button android:id="@+id/btnExploit" style="@style/SuzButton" android:layout_marginTop="6dp"
+        android:backgroundTint="@color/mint" android:textColor="@color/page_bg" android:textStyle="bold"
+        android:text="@string/run_exploit" />
+
+    <Switch android:id="@+id/toggleBoot" style="@style/SuzSwitch" android:text="@string/boot_setting" />
+    <TextView style="@style/SuzHint" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/boot_hint" />
+    <Button android:id="@+id/advancedButton" style="@style/SuzButton" android:layout_marginTop="6dp"
+        android:text="@string/show_advanced" />
+    <LinearLayout android:id="@+id/advancedOptions" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <Switch android:id="@+id/toggleAdb" style="@style/SuzSwitch" android:text="@string/adb_setting" />
+        <Switch android:id="@+id/toggleGeneric" style="@style/SuzSwitch" android:text="@string/generic_setting" />
+        <TextView style="@style/SuzHint" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/generic_hint" />
+        <Switch android:id="@+id/toggleRootd" style="@style/SuzSwitch" android:text="@string/rootd_setting" />
+        <Switch android:id="@+id/toggleNcmBackport" style="@style/SuzSwitch"
+            android:text="@string/ncm_backport_setting" android:checked="true" />
+        <TextView style="@style/SuzHint" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/ncm_backport_hint" />
+        <Button android:id="@+id/adbSettings" style="@style/SuzButton" android:text="@string/adb_settings" />
+    </LinearLayout>
+</LinearLayout>

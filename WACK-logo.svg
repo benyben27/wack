@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-labelledby="title desc">
+  <title id="title">w-ACK!</title>
+  <desc id="desc">Hand-lettered w-ACK! across a car head unit with a disc slot above the screen, power and volume on the left, and four buttons on the right.</desc>
+  <rect x="10" y="26" width="300" height="188" rx="24" fill="#1b1b1b" stroke="#fff" stroke-width="4"/>
+  <rect x="59" y="63" width="202" height="121" rx="5" fill="#414141" stroke="#777" stroke-width="3"/>
+  <rect x="79" y="43" width="162" height="7" rx="2" fill="#080808" stroke="#777" stroke-width="1.5"/>
+  <g fill="#292929" stroke="#999" stroke-width="1.5">
+    <rect x="30" y="66" width="15" height="16" rx="2"/>
+    <rect x="30" y="103" width="15" height="74" rx="6"/>
+    <rect x="273" y="66" width="17" height="16" rx="2"/>
+    <rect x="273" y="100" width="17" height="16" rx="2"/>
+    <rect x="273" y="134" width="17" height="16" rx="2"/>
+    <rect x="273" y="168" width="17" height="16" rx="2"/>
+  </g>
+  <g fill="none" stroke="#ccc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37.5 70v4m-2.5-2a3 3 0 1 0 5 0M34.5 113h6m-3-3v6m-3 51h6"/>
+    <path d="m278 75 3.5-4 3.5 4zm0 2h7m-7 30 3.5-2.5 3.5 2.5v4h-7zm0 35 2.5-2.5m-2.5 2.5 2.5 2.5m-2.5-2.5h5a2 2 0 0 1 2 2m-7 34 3-6 3 6-3-1.5z"/>
+  </g>
+  <g transform="translate(23 0) scale(.86 1) rotate(-8 160 120)" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 127l9 24 12-17 9 17 13-25" stroke-width="7.5"/>
+    <path d="m82 134 16-1" stroke-width="7.5"/>
+    <path d="m107 154 24-63 20 62m-35-21 27-2"/>
+    <path d="M195 100c-9-13-25-10-33 6-8 16-7 37 5 43 8 5 17 2 25-6"/>
+    <path d="m209 94-3 59m41-60-38 32 33 29"/>
+    <path d="m277 92-8 41"/>
+    <circle cx="266" cy="151" r="5" fill="#fff" stroke="none"/>
+  </g>
+</svg>

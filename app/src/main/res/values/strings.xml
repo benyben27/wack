@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_title" translatable="false">WACK</string>
+    <string name="screen_subtitle">Suzuki KR-7127M · Patch control</string>
+    <string name="guard_heading">Safety guard</string>
+    <string name="guard_armed">Armed · One attempt available</string>
+    <string name="guard_latched">Latched after an attempt. This does not mean the unit crashed. Re-arm only when stable.</string>
+    <string name="guard_running">Running · This attempt has consumed the manual arm.</string>
+    <string name="guard_veto">Blocked by /sdcard/noroot or unavailable storage.</string>
+    <string name="reset_guard">Re-arm for one attempt</string>
+    <string name="reset_guard_confirm">This only re-arms the guard. It does not apply a patch. Continue only if the head unit is stable.</string>
+    <string name="run_exploit">Apply now</string>
+    <string name="run_in_progress">Applying…</string>
+    <string name="boot_setting">Apply after boot</string>
+    <string name="boot_failure_title">WACK automatic run failed</string>
+    <string name="boot_blocked_guard">Automatic run blocked: the bootloop guard is latched. Open WACK to review and reset it.</string>
+    <string name="boot_blocked_killswitch">Automatic run blocked: the external noroot killswitch is present or storage is unavailable.</string>
+    <string name="boot_run_failed">Automatic run failed: exit code %1$d, root confirmed: %2$s.</string>
+    <string name="boot_status_success">Last automatic boot run succeeded</string>
+    <string name="boot_status_failure">Last automatic boot run failed: %1$s</string>
+    <string name="boot_hint">Waits 3 minutes and respects the safety guard. Turning it off cancels a pending run.</string>
+    <string name="show_advanced">Show advanced settings</string>
+    <string name="hide_advanced">Hide advanced settings</string>
+    <string name="adb_setting">ADB over Wi-Fi on next apply</string>
+    <string name="rootd_setting">Root command daemon on next apply</string>
+    <string name="generic_setting">Load generic iPhone USB handler</string>
+    <string name="generic_hint">Generic 2.1: loads with apply=1 and prints stats. NCM mode is selected separately below.</string>
+    <string name="ncm_backport_setting">NCM backport</string>
+    <string name="ncm_backport_hint">ON: apply=1. OFF: apply=1 ncm=0. Change modes only with the phone unplugged.</string>
+    <string name="adb_settings">Open system USB debugging settings</string>
+    <string name="adb_current">System USB debugging: %1$s · Open settings</string>
+    <string name="log_title">Session log</string>
+    <string name="result_idle">No manual run this session.</string>
+    <string name="result_running">Attempt in progress…</string>
+    <string name="result_root">Root confirmed · Waiting for completion</string>
+    <string name="result_complete">Runner finished · See log for patch status</string>
+    <string name="result_failed">Runner failed · Exit %1$d</string>
+    <string name="result_blocked">Attempt blocked · Check the safety guard</string>
+</resources>

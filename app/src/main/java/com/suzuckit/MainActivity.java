@@ -1,0 +1,192 @@
+package com.suzuckit;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Handler;
+import android.provider.Settings;
+import android.text.Editable;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.ScrollView;
+import android.widget.Switch;
+import android.widget.TextView;
+
+public class MainActivity extends Activity implements ExploitRunner.Listener {
+    private static final int LOG_LIMIT = 32768;
+    private final Handler ui = new Handler();
+    private TextView log, status, runResult;
+    private View warningBox;
+    private ScrollView logScroll;
+    private ImageView bootStatusChip;
+    private Button adbSettings, apply;
+    private Switch generic, boot, adb, rootd, ncm;
+    private boolean running;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        setTheme(R.style.SuzuckitScreen);
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        log = findViewById(R.id.log);
+        log.setText("", TextView.BufferType.EDITABLE);
+        status = findViewById(R.id.status);
+        runResult = findViewById(R.id.runResult);
+        logScroll = findViewById(R.id.logScroll);
+        bootStatusChip = findViewById(R.id.bootStatusChip);
+        warningBox = findViewById(R.id.warningBox);
+        apply = findViewById(R.id.btnExploit);
+        boot = findViewById(R.id.toggleBoot);
+        generic = findViewById(R.id.toggleGeneric);
+        adb = findViewById(R.id.toggleAdb);
+        rootd = findViewById(R.id.toggleRootd);
+        ncm = findViewById(R.id.toggleNcmBackport);
+        adbSettings = findViewById(R.id.adbSettings);
+        syncPreferences();
+
+        boot.setOnClickListener(v -> {
+            if (!boot.isChecked()) BootService.cancelPending();
+            Prefs.setBootEnabled(this, boot.isChecked());
+            log("Boot autorun " + (boot.isChecked() ? "enabled" : "disabled"));
+        });
+        generic.setOnClickListener(v -> Prefs.setGenericEnabled(this, generic.isChecked()));
+        adb.setOnClickListener(v -> Prefs.setAdbEnabled(this, adb.isChecked()));
+        rootd.setOnClickListener(v -> Prefs.setRootdEnabled(this, rootd.isChecked()));
+        ncm.setOnClickListener(v -> Prefs.setNcmBackportEnabled(this, ncm.isChecked()));
+        adbSettings.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
+            } catch (ActivityNotFoundException | SecurityException e) {
+                log("Developer Options is unavailable on this build. No ADB setting changed.");
+            }
+        });
+
+        View advanced = findViewById(R.id.advancedOptions);
+        Button advancedButton = findViewById(R.id.advancedButton);
+        advancedButton.setOnClickListener(v -> {
+            boolean show = advanced.getVisibility() != View.VISIBLE;
+            advanced.setVisibility(show ? View.VISIBLE : View.GONE);
+            advancedButton.setText(show ? R.string.hide_advanced : R.string.show_advanced);
+        });
+        findViewById(R.id.btnResetGuard).setOnClickListener(v -> confirmRearm());
+        apply.setOnClickListener(v -> runExploit());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        syncPreferences();
+        int value = Settings.Global.getInt(getContentResolver(), Settings.Global.ADB_ENABLED, -1);
+        adbSettings.setText(getString(R.string.adb_current, value == 1 ? "ON" : value == 0 ? "OFF" : "unknown"));
+        refreshGuardUi();
+        refreshBootStatus();
+    }
+
+    private void refreshBootStatus() {
+        int state = BootStatus.state(this);
+        bootStatusChip.setVisibility(state == BootStatus.NONE ? View.GONE : View.VISIBLE);
+        if (state == BootStatus.SUCCESS) {
+            bootStatusChip.setImageResource(R.drawable.wack_chip_check);
+            bootStatusChip.setContentDescription(getString(R.string.boot_status_success));
+        } else if (state == BootStatus.FAILURE) {
+            bootStatusChip.setImageResource(R.drawable.wack_chip_x);
+            bootStatusChip.setContentDescription(getString(R.string.boot_status_failure, BootStatus.error(this)));
+        }
+    }
+
+    private void syncPreferences() {
+        boot.setChecked(Prefs.bootEnabled(this));
+        generic.setChecked(Prefs.genericEnabled(this));
+        adb.setChecked(Prefs.adbEnabled(this));
+        rootd.setChecked(Prefs.rootdEnabled(this));
+        ncm.setChecked(Prefs.ncmBackportEnabled(this));
+    }
+
+    private void confirmRearm() {
+        if (running) return;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.reset_guard)
+                .setMessage(R.string.reset_guard_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.reset_guard, (dialog, which) -> {
+                    if (running) return;
+                    boolean ok = Guard.reset(this);
+                    refreshGuardUi();
+                    log(ok ? "Guard manually re-armed" : "Could not save reset; guard still latched");
+                }).show();
+    }
+
+    private void refreshGuardUi() {
+        boolean latched = Guard.tripped(this);
+        boolean veto = Guard.killswitchPresent();
+        String text = getString(running ? R.string.guard_running
+                : latched ? R.string.guard_latched : R.string.guard_armed);
+        if (veto) text += "\n" + getString(R.string.guard_veto);
+        status.setText(text);
+        status.setTextColor(getResources().getColor(latched || veto ? R.color.amber : R.color.mint));
+        warningBox.setVisibility(latched && !running ? View.VISIBLE : View.GONE);
+        apply.setText(running ? R.string.run_in_progress : R.string.run_exploit);
+        // Guard.beginAttempt remains authoritative, including if the external veto changes.
+        apply.setEnabled(!running && !latched);
+        apply.setAlpha(apply.isEnabled() ? 1f : 0.45f);
+        generic.setEnabled(!running);
+        adb.setEnabled(!running);
+        rootd.setEnabled(!running);
+        ncm.setEnabled(!running);
+    }
+
+    private void runExploit() {
+        if (running) return;
+        if (!Guard.beginAttempt(this)) {
+            runResult.setText(R.string.result_blocked);
+            log("Guard blocked the run (latched or external veto)");
+            refreshGuardUi();
+            return;
+        }
+        running = true;
+        runResult.setText(R.string.result_running);
+        refreshGuardUi();
+        ExploitRunner.start(this, this);
+    }
+
+    private void log(final String line) {
+        ui.post(() -> {
+            boolean follow = !logScroll.canScrollVertically(1);
+            Editable text = log.getEditableText();
+            text.append(line).append('\n');
+            int trim = text.length() - LOG_LIMIT;
+            if (trim > 0) {
+                while (trim < text.length() && text.charAt(trim) != '\n') trim++;
+                text.delete(0, Math.min(trim + 1, text.length()));
+            }
+            if (follow) logScroll.post(() ->
+                    logScroll.scrollTo(0, Math.max(0, log.getBottom() - logScroll.getHeight())));
+        });
+    }
+
+    // Runner callbacks report observations only. They never re-arm the guard.
+    @Override public void onLine(String line) { log(line); }
+
+    @Override public void onRoot() {
+        ui.post(() -> runResult.setText(R.string.result_root));
+        log("Root confirmed (uid=0); guard still latched");
+    }
+
+    @Override public void onExit(final int code) {
+        log(code == 0 ? "== runner finished ==" : "== runner FAILED: exit " + code + " ==");
+        ui.post(() -> {
+            running = false;
+            runResult.setText(code == 0 ? getString(R.string.result_complete)
+                    : getString(R.string.result_failed, code));
+            refreshGuardUi();
+        });
+    }
+
+    @Override public void onError(String msg) {
+        log("Error: " + msg);
+        onExit(-1);
+    }
+}

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Kbuild compatibility wrapper for old ARM trees using modern Clang.
+args=()
+for arg in "$@"; do
+  case "$arg" in
+    -mapcs|-mno-sched-prolog|-mno-thumb-interwork|-mthumb-interwork|-fno-dwarf2-cfi-asm) ;;
+    *) args+=("$arg") ;;
+  esac
+done
+extra=()
+for arg in "$@"; do
+  if [[ $arg == -S ]]; then extra+=(-fno-integrated-as); fi
+done
+exec "${ANDROID_NDK_CLANG:-clang}" --target=arm-linux-gnueabi \
+  -Wno-error=implicit-function-declaration -Wno-error=int-conversion \
+  "${extra[@]}" "${args[@]}"

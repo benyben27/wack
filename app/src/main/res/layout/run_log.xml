@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/SuzCard" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <TextView style="@style/SuzHeading" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/log_title" />
+    <TextView android:id="@+id/runResult" style="@style/SuzHint" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="5dp"
+        android:text="@string/result_idle" android:accessibilityLiveRegion="polite" />
+    <ScrollView android:id="@+id/logScroll" android:layout_width="match_parent"
+        android:layout_height="@dimen/session_log_height" android:layout_marginTop="10dp"
+        android:background="@color/console_bg" android:fadeScrollbars="false"
+        android:fillViewport="true" android:nestedScrollingEnabled="true">
+        <TextView android:id="@+id/log" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:padding="9dp" android:textColor="@color/ink"
+            android:fontFamily="monospace" android:textSize="13sp" android:textIsSelectable="true" />
+    </ScrollView>
+</LinearLayout>

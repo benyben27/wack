@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.suzuckit'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.wack.headunit"
+        minSdk 21
+        // targetSdk 22 => all permissions granted at install time on Android 6,
+        // no runtime-permission dance needed on the headunit.
+        targetSdk 22
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    // This is a sideloaded Android 6 head-unit app, not a Play Store listing.
+    // Keep targetSdk 22 for install-time permissions on the KR-7127M.
+    lint {
+        disable 'ExpiredTargetSdkVersion'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
