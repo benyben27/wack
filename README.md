@@ -84,9 +84,64 @@ I made `rootd` for testing and left it in for anyone who wants to dick around, d
 
 Or don't. I'm not your mom.
 
+## Building from source
+
+You need a JDK, Gradle, an Android SDK, and an Android NDK with the
+`armv7a-linux-androideabi23-clang` compiler. Set `ANDROID_HOME` (or
+`ANDROID_SDK_ROOT`) to your SDK directory. Alternatively, set
+`ANDROID_NDK_CLANG` directly to that compiler's full path.
+
+The native build compiles the exploit, USB-service payload, and `rootd` from
+`native/`. It also builds the Generic iPhone kernel module when given a
+prepared kernel tree matching the KR-7127M's ARMv7 Linux 3.10.65 #156 kernel:
+
+```sh
+export ANDROID_HOME=/path/to/android-sdk
+export KR_KERNEL_SRC=/path/to/matching-kernel-source
+./build-native.sh
+gradle clean assembleDebug
+```
+
+`KERNEL_SRC` is accepted as an alias for `KR_KERNEL_SRC`. Do not use a kernel
+tree from another device or kernel version: the module must have the exact
+`3.10.65 SMP preempt mod_unload ARMv7 p2v8` vermagic.
+
+To package an already-built Generic 2.1 module instead, set `KR_GENERIC_KO`.
+In that mode no kernel source tree is required:
+
+```sh
+export ANDROID_HOME=/path/to/android-sdk
+export KR_GENERIC_KO=/path/to/kr_iphone_generic.ko
+./build-native.sh
+gradle clean assembleDebug
+```
+
+For a release build:
+
+```sh
+gradle clean assembleRelease
+```
+
+The unsigned APK is written to
+`app/build/outputs/apk/release/app-release-unsigned.apk`. Sign it with your own
+key before installation, for example:
+
+```sh
+$ANDROID_HOME/build-tools/VERSION/apksigner sign \
+  --ks /path/to/your-release-key.keystore \
+  --out app/build/outputs/apk/release/wack-release.apk \
+  app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
+Replace `VERSION` with your installed Android build-tools version. Compiled
+native artifacts, APKs, kernel build products, and local SDK settings are
+ignored by Git. See [BUILDING.md](BUILDING.md) for additional build details.
+
 ## License
 
 WACK is licensed under the GNU General Public License version 2 only ([GPL-2.0-only](LICENSE)).
 
-> [!NOTE]
-> **Latched** means WACK recorded a patch attempt. It doesn't indicate a crash. The guard stays latched even after a successful attempt and must be re-armed manually.
+## Notes
+
+1. **Latched** means WACK recorded a patch attempt. It doesn't indicate a crash. The guard stays latched even after a successful attempt and must be re-armed manually.
+2. Open Headunit requires MFi keys for native CarPlay. You'll need to configure them separately. WACK doesn't include or provide them.
