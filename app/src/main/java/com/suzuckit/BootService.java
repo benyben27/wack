@@ -9,7 +9,8 @@ import android.util.Log;
 
 public class BootService extends Service {
     private static final String TAG = "suZUCKIT";
-    static final long BOOT_DELAY_MS = 3 * 60 * 1000;
+    // Boot-loop protection comes from Guard's persistent latch, not a delay.
+    private static final long WAKELOCK_MS = 5 * 60 * 1000;
     // Accessed only on the main looper, including the activity's toggle callback.
     private static BootService waiting;
     private final Handler handler = new Handler();
@@ -77,8 +78,8 @@ public class BootService extends Service {
         waiting = this;
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "suzuckit:boot");
-        wakeLock.acquire(BOOT_DELAY_MS + 5 * 60 * 1000);
-        handler.postDelayed(dispatch, BOOT_DELAY_MS);
+        wakeLock.acquire(WAKELOCK_MS);
+        handler.post(dispatch);
         return START_NOT_STICKY;
     }
 

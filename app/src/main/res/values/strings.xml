@@ -18,7 +18,7 @@
     <string name="boot_run_failed">Automatic run failed: exit code %1$d, root confirmed: %2$s.</string>
     <string name="boot_status_success">Last automatic boot run succeeded</string>
     <string name="boot_status_failure">Last automatic boot run failed: %1$s</string>
-    <string name="boot_hint">Waits 3 minutes and respects the safety guard. Turning it off cancels a pending run.</string>
+    <string name="boot_hint">Runs immediately after boot and respects the safety guard. Turning it off cancels a pending run.</string>
     <string name="show_advanced">Show advanced settings</string>
     <string name="hide_advanced">Hide advanced settings</string>
     <string name="adb_setting">ADB over Wi-Fi on next apply</string>
