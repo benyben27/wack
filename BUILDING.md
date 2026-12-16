@@ -32,16 +32,27 @@ since rebuilding a module can change its bytes.
 
 ## 2. Select the kernel source tree for the modules
 
-The generic `.ko` is compiled with Kbuild. Set the matching prepared kernel
-source tree with one of these variables:
+The original Suzuki kernel image and proprietary Suzuki kernel source are
+**not** compilation requirements. Generic 2.1 was build-tested with the
+public Linux 3.10.65 source, prepared for the head unit's relevant ARMv7,
+SMP, PREEMPT, and module configuration:
+
+<https://cdn.kernel.org/pub/linux/kernel/v3.x/linux-3.10.65.tar.xz>
+
+The public source is only a compilation environment. It is not a replacement
+kernel for the head unit. At runtime, the module independently verifies the
+original Suzuki 3.10.65 #156 build, function addresses, ARM instructions,
+and structure layouts.
+
+Set the prepared kernel tree with one of these variables:
 
 ```sh
 export KR_KERNEL_SRC=/path/to/kernel-source
 # KERNEL_SRC is accepted as an alias.
 ```
 
-The tree must contain the matching kernel configuration and module support for
-the KR-7127M's ARMv7 3.10.65 build. It must not be the tree of an unrelated
+The tree must contain the matching configuration and module support for the
+KR-7127M's ARMv7 3.10.65 ABI. It must not be configured for an unrelated
 Android image. For mainline SUNXI trees, the script adds the vendor-required
 `HAVE_SMP` selection to the build's Kconfig so the module ABI and `vermagic`
 match the installed kernel. This is a build-tree change, not a device patch.
