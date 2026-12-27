@@ -7,16 +7,33 @@ I wrote it to get wired Apple CarPlay working on my 2023 Suzuki Ignis with the s
 > [!WARNING]
 > **Install and test WACK only while parked.** The head unit can freeze completely and stay frozen until you power-cycle it. If this happens while driving, park safely before cycling power. Standby won't clear the freeze.
 
-## Tested on
+## Firmware compatibility
 
-| Component | Tested configuration |
-| --- | --- |
-| Vehicle | 2023 Suzuki Ignis (Israeli market) |
-| Head unit | KR-7127M · Allwinner T3 · ARMv7 |
-| Firmware | `V8.2.3_20200527.092726_KED18-0395-GT` |
-| Android | 6.0.1 (API 23) |
-| Linux | `3.10.65 #156` |
-| Open Headunit | `4.2.0-beta1` (build 129), with Android Auto and CarPlay both enabled |
+So far, I’ve found three firmware versions that may work with WACK:
+
+| Firmware version (`ro.tw.version`) | Firmware date | Kernel version | Tested |
+| --- | --- | --- | --- |
+| `V8.2.3_20180612.133313_KED3-0395-i145` | June 12, 2018 — 13:33:13 | `3.10.65 #97 SMP PREEMPT Fri Apr 20 20:17:59 CST 2018` | Emulator only |
+| `V8.2.3_20200527.092726_KED18-0395-GT` | May 27, 2020 — 09:27:26 | `3.10.65 #156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019` | **On my car** |
+| `V8.2.3_20201221.174412_KED18-0395-GT` | December 21, 2020 — 17:44:12 | `3.10.65 #156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019` | Emulator only |
+
+**May 2020 is the only version I’ve tested in my car**, using a 2023 Suzuki
+Ignis (Israeli market), a KR-7127M (Allwinner T3, ARMv7), Android 6.0.1, and
+Open Headunit `4.2.0-beta1` (build 129) with Android Auto and CarPlay enabled.
+WACK was developed against that version.
+
+The December 2020 firmware uses the **exact same kernel and ramdisk** as the
+May version, so I strongly expect WACK to work with it. I just haven’t tested
+it in the car myself.
+
+The 2018 KED3 firmware is a different case. Its `#97` kernel required separate
+compatibility changes, and the firmware string suggests it may belong to a
+different head unit altogether. Generic 2.2 includes support for it, but I
+don’t know whether it will work in practice.
+
+All three versions have been tested in an emulator. From experience, **an
+emulator test doesn’t guarantee that something will work on the actual head
+unit**. Use WACK at your own risk, and only while parked.
 
 ## Why I made WACK systemless
 
