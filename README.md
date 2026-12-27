@@ -22,6 +22,10 @@ Ignis (Israeli market), a KR-7127M (Allwinner T3, ARMv7), Android 6.0.1, and
 Open Headunit `4.2.0-beta1` (build 129) with Android Auto and CarPlay enabled.
 WACK was developed against that version.
 
+All three versions have been tested in an emulator. From experience, **an
+emulator test doesn’t guarantee that something will work on the actual head
+unit**. Use WACK at your own risk, and only while parked.
+
 December 2020 uses the **exact same kernel and ramdisk** as May 2020, so I
 strongly expect WACK to work with it. I just haven’t tested it in the car
 myself.
@@ -51,13 +55,10 @@ Linux version 3.4.39 (john@ubuntu) (gcc version 4.6.3 20120201 (prerelease) (cro
 ```
 
 I didn’t pursue this one because Android 4.4.2 (KitKat, API 19) is below
-Open Headunit’s minimum supported Android version. Generic 2.2 also only
-accepts the exact 3.10.65 #97 and #156 kernels above, not this 3.4.39 #143
-kernel.
+Open Headunit’s minimum supported Android version, so it is **not supported**.
 
-All three versions have been tested in an emulator. From experience, **an
-emulator test doesn’t guarantee that something will work on the actual head
-unit**. Use WACK at your own risk, and only while parked.
+It also means this Apple-specific nonsense dates back to at least 2017.
+
 
 ## Why I made WACK systemless
 
