@@ -1,8 +1,12 @@
 # WACK
 
-WACK lets Android apps on the Suzuki KR-7127M detect and communicate with Apple devices over USB.
+WACK lets Android apps on the Suzuki SHERMANN KR-7127M detect and communicate with Apple devices over USB.
+
+This is the Android head unit supplied by Shayke's Accessories with WAC in Israeli-market Suzuki vehicles.
 
 I wrote it to get wired Apple CarPlay working on my 2023 Suzuki Ignis with the stock Open Headunit APK and no dongle. Other apps may work too. I've only tested Open Headunit.
+
+WACK is an independent, unofficial project. It is not affiliated with, endorsed by, or supported by Suzuki, Shayke's Accessories, SHERMANN, WAC, Apple, or Open Headunit.
 
 > [!WARNING]
 > **Install and test WACK only while parked.** The head unit can freeze completely and stay frozen until you power-cycle it. If this happens while driving, park safely before cycling power. Standby won't clear the freeze.
