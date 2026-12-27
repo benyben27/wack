@@ -1,7 +1,6 @@
 package com.suzuckit;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
@@ -52,7 +51,10 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
             Prefs.setBootEnabled(this, boot.isChecked());
             log("Boot autorun " + (boot.isChecked() ? "enabled" : "disabled"));
         });
-        generic.setOnClickListener(v -> Prefs.setGenericEnabled(this, generic.isChecked()));
+        generic.setOnClickListener(v -> {
+            Prefs.setGenericEnabled(this, generic.isChecked());
+            ncm.setEnabled(generic.isChecked() && !running);
+        });
         adb.setOnClickListener(v -> Prefs.setAdbEnabled(this, adb.isChecked()));
         rootd.setOnClickListener(v -> Prefs.setRootdEnabled(this, rootd.isChecked()));
         ncm.setOnClickListener(v -> Prefs.setNcmBackportEnabled(this, ncm.isChecked()));
@@ -71,7 +73,7 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
             advanced.setVisibility(show ? View.VISIBLE : View.GONE);
             advancedButton.setText(show ? R.string.hide_advanced : R.string.show_advanced);
         });
-        findViewById(R.id.btnResetGuard).setOnClickListener(v -> confirmRearm());
+        findViewById(R.id.btnResetGuard).setOnClickListener(v -> rearmGuard());
         apply.setOnClickListener(v -> runExploit());
     }
 
@@ -105,18 +107,11 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         ncm.setChecked(Prefs.ncmBackportEnabled(this));
     }
 
-    private void confirmRearm() {
+    private void rearmGuard() {
         if (running) return;
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.reset_guard)
-                .setMessage(R.string.reset_guard_confirm)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.reset_guard, (dialog, which) -> {
-                    if (running) return;
-                    boolean ok = Guard.reset(this);
-                    refreshGuardUi();
-                    log(ok ? "Guard manually re-armed" : "Could not save reset; guard still latched");
-                }).show();
+        boolean ok = Guard.reset(this);
+        refreshGuardUi();
+        log(ok ? "Guard manually re-armed" : "Could not save reset; guard still latched");
     }
 
     private void refreshGuardUi() {
@@ -135,7 +130,7 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         generic.setEnabled(!running);
         adb.setEnabled(!running);
         rootd.setEnabled(!running);
-        ncm.setEnabled(!running);
+        ncm.setEnabled(Prefs.genericEnabled(this) && !running);
     }
 
     private void runExploit() {

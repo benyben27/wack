@@ -8,7 +8,6 @@
     <string name="guard_running">Running · This attempt has consumed the manual arm.</string>
     <string name="guard_veto">Blocked by /sdcard/noroot or unavailable storage.</string>
     <string name="reset_guard">Re-arm for one attempt</string>
-    <string name="reset_guard_confirm">This only re-arms the guard. It does not apply a patch. Continue only if the head unit is stable.</string>
     <string name="run_exploit">Apply now</string>
     <string name="run_in_progress">Applying…</string>
     <string name="boot_setting">Apply after boot</string>
@@ -25,7 +24,7 @@
     <string name="rootd_setting">Root command daemon on next apply</string>
     <string name="generic_setting">Load generic iPhone USB handler</string>
     <string name="generic_hint">Generic 2.2: loads with apply=1 and prints stats. NCM mode is selected separately below.</string>
-    <string name="ncm_backport_setting">NCM backport</string>
+    <string name="ncm_backport_setting">NCM workaround</string>
     <string name="ncm_backport_hint">ON: apply=1. OFF: apply=1 ncm=0. Change modes only with the phone unplugged.</string>
     <string name="adb_settings">Open system USB debugging settings</string>
     <string name="adb_current">System USB debugging: %1$s · Open settings</string>

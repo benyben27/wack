@@ -29,15 +29,11 @@
         android:text="@string/show_advanced" />
     <LinearLayout android:id="@+id/advancedOptions" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-        <Switch android:id="@+id/toggleAdb" style="@style/SuzSwitch" android:text="@string/adb_setting" />
         <Switch android:id="@+id/toggleGeneric" style="@style/SuzSwitch" android:text="@string/generic_setting" />
-        <TextView style="@style/SuzHint" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="@string/generic_hint" />
-        <Switch android:id="@+id/toggleRootd" style="@style/SuzSwitch" android:text="@string/rootd_setting" />
         <Switch android:id="@+id/toggleNcmBackport" style="@style/SuzSwitch"
             android:text="@string/ncm_backport_setting" android:checked="true" />
-        <TextView style="@style/SuzHint" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="@string/ncm_backport_hint" />
+        <Switch android:id="@+id/toggleAdb" style="@style/SuzSwitch" android:text="@string/adb_setting" />
+        <Switch android:id="@+id/toggleRootd" style="@style/SuzSwitch" android:text="@string/rootd_setting" />
         <Button android:id="@+id/adbSettings" style="@style/SuzButton" android:text="@string/adb_settings" />
     </LinearLayout>
 </LinearLayout>
