@@ -23,10 +23,23 @@ head unit used there, but I only have the version string—not its firmware or
 kernel—so I can’t claim that WACK supports it.
 
 The `R16BT 4 NEW GUI` files are a different platform altogether. Decrypting
-them identified a QuadCore-R16 / astar-y3 device running Android 4.4.2
-(API 19) and Linux `3.4.39 #143 SMP PREEMPT Wed Mar 1 15:47:06 CST 2017`.
-They are **not supported** by the current Generic 2.2 module, which only
-accepts the exact 3.10.65 #97 and #156 kernels above.
+them identified a QuadCore-R16 / astar-y3 device with this fingerprint:
+
+```text
+TW/astar_y3/astar-y3:4.4.2/KVT49L/20160129:eng/test-keys
+```
+
+It has Apple-specific behavior too: its kernel contains the `Find Apple ipod
+HID` and `Find Apple ipod Audio` paths. Its full kernel string is:
+
+```text
+Linux version 3.4.39 (john@ubuntu) (gcc version 4.6.3 20120201 (prerelease) (crosstool-NG linaro-1.13.1-2012.02-20120222 - Linaro GCC 2012.02) ) #143 SMP PREEMPT Wed Mar 1 15:47:06 CST 2017
+```
+
+I didn’t pursue this one because Android 4.4.2 (KitKat, API 19) is below
+Open Headunit’s minimum supported Android version. Generic 2.2 also only
+accepts the exact 3.10.65 #97 and #156 kernels above, not this 3.4.39 #143
+kernel.
 
 **May 2020 is the only version I’ve tested in my car**, using a 2023 Suzuki
 Ignis (Israeli market), a KR-7127M (Allwinner T3, ARMv7), Android 6.0.1, and
