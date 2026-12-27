@@ -2,12 +2,18 @@ name: Build WACK
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing tag to publish (for example v1.1)
+        required: false
+        type: string
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -69,6 +75,18 @@ jobs:
             app/build/outputs/apk/release/app-release-unsigned.apk
           "$APKSIGNER" verify --verbose app/build/outputs/apk/release/wack-release.apk
           rm -f "$KEYSTORE"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: WACK ${{ inputs.release_tag || github.ref_name }}
+          body_path: .github/RELEASE_NOTES/${{ inputs.release_tag || github.ref_name }}.md
+          make_latest: true
+          files: |
+            app/build/outputs/apk/release/wack-release.apk
+            app/build/outputs/apk/release/app-release-unsigned.apk
 
       - name: Upload unsigned APK
         uses: actions/upload-artifact@v4
