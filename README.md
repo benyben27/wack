@@ -17,6 +17,17 @@ So far, I’ve found three firmware versions that may work with WACK:
 | `V8.2.3_20200527.092726_KED18-0395-GT` | May 27, 2020 — 09:27:26 | `3.10.65 #156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019` | **On my car** |
 | `V8.2.3_20201221.174412_KED18-0395-GT` | December 21, 2020 — 17:44:12 | `3.10.65 #156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019` | Emulator only |
 
+I also found a reference to `V8.2.3_20180726.140450_KED18-0395-i145` in
+the 2019 Jimny installation documents. That suggests i145 may identify the
+head unit used there, but I only have the version string—not its firmware or
+kernel—so I can’t claim that WACK supports it.
+
+The `R16BT 4 NEW GUI` files are a different platform altogether. Decrypting
+them identified a QuadCore-R16 / astar-y3 device running Android 4.4.2
+(API 19) and Linux `3.4.39 #143 SMP PREEMPT Wed Mar 1 15:47:06 CST 2017`.
+They are **not supported** by the current Generic 2.2 module, which only
+accepts the exact 3.10.65 #97 and #156 kernels above.
+
 **May 2020 is the only version I’ve tested in my car**, using a 2023 Suzuki
 Ignis (Israeli market), a KR-7127M (Allwinner T3, ARMv7), Android 6.0.1, and
 Open Headunit `4.2.0-beta1` (build 129) with Android Auto and CarPlay enabled.
@@ -163,6 +174,20 @@ $ANDROID_HOME/build-tools/VERSION/apksigner sign \
 Replace `VERSION` with your installed Android build-tools version. Compiled
 native artifacts, APKs, kernel build products, and local SDK settings are
 ignored by Git. See [BUILDING.md](BUILDING.md) for additional build details.
+
+### GitHub Actions
+
+The workflow in `.github/workflows/build.yml` performs the same public-kernel
+and release build on GitHub and uploads the APKs as artifacts. Pull requests
+produce an unsigned APK without accessing signing secrets. Pushes and manual
+runs can also produce a signed APK when these repository secrets are set:
+
+- `WACK_RELEASE_KEYSTORE_BASE64`: base64-encoded `release.p12`
+- `WACK_KEYSTORE_PASSWORD`: keystore password
+- `WACK_KEY_PASSWORD`: private-key password
+
+The keystore is decoded only into the runner’s temporary directory and is not
+committed. You can also run the workflow manually from the **Actions** tab.
 
 ## License
 

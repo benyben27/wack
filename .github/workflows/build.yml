@@ -1,0 +1,86 @@
+name: Build WACK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.0'
+
+      - name: Install native and kernel build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld llvm kmod bc xz-utils
+
+      - name: Install Android build dependencies
+        run: |
+          sdkmanager --install 'platforms;android-34' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+
+      - name: Download public Linux 3.10.65
+        run: |
+          curl --fail --location --retry 3 --output linux-3.10.65.tar.xz \
+            https://cdn.kernel.org/pub/linux/kernel/v3.x/linux-3.10.65.tar.xz
+          echo '0ec8eea3c129a9b0c259b9d61ddbcc8589f9755ff66f39ef3fed567e39ff665b  linux-3.10.65.tar.xz' | sha256sum -c -
+          tar -xf linux-3.10.65.tar.xz
+
+      - name: Build native components and release APK
+        env:
+          KR_KERNEL_SRC: ${{ github.workspace }}/linux-3.10.65
+        run: |
+          ./build-native.sh
+          gradle clean assembleRelease --no-daemon
+
+      - name: Sign release APK
+        if: github.event_name != 'pull_request'
+        env:
+          WACK_RELEASE_KEYSTORE_BASE64: ${{ secrets.WACK_RELEASE_KEYSTORE_BASE64 }}
+          WACK_KEYSTORE_PASSWORD: ${{ secrets.WACK_KEYSTORE_PASSWORD }}
+          WACK_KEY_PASSWORD: ${{ secrets.WACK_KEY_PASSWORD }}
+        run: |
+          set -eu
+          KEYSTORE="$RUNNER_TEMP/wack-release.p12"
+          printf '%s' "$WACK_RELEASE_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-type PKCS12 \
+            --ks-pass env:WACK_KEYSTORE_PASSWORD \
+            --key-pass env:WACK_KEY_PASSWORD \
+            --out app/build/outputs/apk/release/wack-release.apk \
+            app/build/outputs/apk/release/app-release-unsigned.apk
+          "$APKSIGNER" verify --verbose app/build/outputs/apk/release/wack-release.apk
+          rm -f "$KEYSTORE"
+
+      - name: Upload unsigned APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wack-unsigned-apk
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+
+      - name: Upload signed APK
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wack-signed-apk
+          path: app/build/outputs/apk/release/wack-release.apk
+          if-no-files-found: error
