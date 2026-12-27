@@ -7,10 +7,6 @@ on:
         description: Existing tag to publish (for example v1.1)
         required: false
         type: string
-  push:
-    branches: [main]
-    tags: ['v*']
-  pull_request:
 
 permissions:
   contents: write

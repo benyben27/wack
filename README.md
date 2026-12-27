@@ -184,9 +184,9 @@ ignored by Git. See [BUILDING.md](BUILDING.md) for additional build details.
 ### GitHub Actions
 
 The workflow in `.github/workflows/build.yml` performs the same public-kernel
-and release build on GitHub and uploads the APKs as artifacts. Pull requests
-produce an unsigned APK without accessing signing secrets. Pushes and manual
-runs can also produce a signed APK when this repository secret is set:
+and release build on GitHub and uploads the APKs as artifacts. It runs only
+when started manually from the **Actions** tab. Signed builds use this
+repository secret:
 
 - `WACK_RELEASE_KEYSTORE_BASE64`: base64-encoded PKCS12 keystore with an
   empty keystore and private-key password
@@ -201,5 +201,5 @@ WACK is licensed under the GNU General Public License version 2 only ([GPL-2.0-o
 
 ## Notes
 
-1. **Latched** means WACK recorded a patch attempt. It doesn't indicate a crash. The guard stays latched even after a successful attempt and must be re-armed manually.
+1. **Latched** means WACK recorded a patch attempt. It doesn't indicate a crash. A clean rooted run clears the latch automatically after two minutes without a crash, reboot, or interruption. If the head unit freezes repeatedly, power it off within those two minutes so the latch remains set.
 2. Open Headunit requires MFi keys for native CarPlay. You'll need to configure them separately. WACK doesn't include or provide them.
