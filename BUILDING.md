@@ -33,16 +33,16 @@ since rebuilding a module can change its bytes.
 ## 2. Select the kernel source tree for the modules
 
 The original Suzuki kernel image and proprietary Suzuki kernel source are
-**not** compilation requirements. Generic 2.1 was build-tested with the
-public Linux 3.10.65 source, prepared for the head unit's relevant ARMv7,
-SMP, PREEMPT, and module configuration:
+**not** compilation requirements. Generic 2.2 was build-tested with the
+public Linux 3.10.65 source, prepared for the relevant ARMv7, SMP, PREEMPT,
+and module configuration:
 
 <https://cdn.kernel.org/pub/linux/kernel/v3.x/linux-3.10.65.tar.xz>
 
 The public source is only a compilation environment. It is not a replacement
-kernel for the head unit. At runtime, the module independently verifies the
-original Suzuki 3.10.65 #156 build, function addresses, ARM instructions,
-and structure layouts.
+kernel for the head unit. At runtime, the module selects an exact profile for
+Suzuki #156 or BT4 #97 using the kernel version and GNU build ID, then verifies
+function addresses, ARM instructions, and structure layouts.
 
 Set the prepared kernel tree with one of these variables:
 
@@ -52,10 +52,11 @@ export KR_KERNEL_SRC=/path/to/kernel-source
 ```
 
 The tree must contain the matching configuration and module support for the
-KR-7127M's ARMv7 3.10.65 ABI. It must not be configured for an unrelated
-Android image. For mainline SUNXI trees, the script adds the vendor-required
-`HAVE_SMP` selection to the build's Kconfig so the module ABI and `vermagic`
-match the installed kernel. This is a build-tree change, not a device patch.
+supported ARMv7 3.10.65 ABI. It must not be configured for an unrelated
+Android image. `native/armv7.config` is the tested reference configuration,
+not a replacement kernel configuration for the car. On a fresh tree without
+`.config`, `build-native.sh` runs `make prepare` once and then
+`modules_prepare`. Existing configuration files are preserved.
 
 ## 3. Build native components and the APK
 
@@ -78,7 +79,7 @@ ABI rather than a stale binary checksum.
 The resulting APK is at `app/build/outputs/apk/debug/app-debug.apk`.
 `app/build.gradle` and `build-native.sh` contain no machine-specific SDK paths.
 
-## Runtime note: experimental generic module 2.1 only
+## Runtime note: experimental generic module 2.2 only
 
 The original chooser module and its toggle are removed. The **Load generic
 iPhone USB handler** preference is **on by default**. When enabled, the app

@@ -54,7 +54,7 @@ public class Prefs {
                 .edit().putBoolean(KEY_GENERIC, on).apply();
     }
 
-    /** Generic 2.1 NCM exclusion. On by default; applies on next module load. */
+    /** Generic 2.2 NCM exclusion. On by default; applies on next module load. */
     public static boolean ncmBackportEnabled(Context c) {
         return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getBoolean(KEY_NCM, true);

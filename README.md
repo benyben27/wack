@@ -92,17 +92,18 @@ You need a JDK, Gradle, an Android SDK, and an Android NDK with the
 `ANDROID_NDK_CLANG` directly to that compiler's full path.
 
 You do **not** need the original Suzuki kernel image or Suzuki's proprietary
-kernel source to compile the module. Generic 2.1 was build-tested using the
-public Linux 3.10.65 source, configured for the KR-7127M's relevant ARMv7,
-SMP, PREEMPT, and module ABI. Runtime compatibility checks target the
-original Suzuki Linux 3.10.65 #156 kernel.
+kernel source to compile the module. Generic 2.2 was build-tested using the
+public Linux 3.10.65 source, configured for the relevant ARMv7, SMP, PREEMPT,
+and module ABI. Runtime profiles cover both the original Suzuki #156 kernel
+and the BT4 #97 kernel, each identified by its exact version, GNU build ID,
+and probe-site instructions.
 
 Public reference source:
 <https://cdn.kernel.org/pub/linux/kernel/v3.x/linux-3.10.65.tar.xz>
 
 The native build compiles the exploit, USB-service payload, and `rootd` from
 `native/`. It also builds the Generic iPhone kernel module when given a
-prepared kernel tree matching the KR-7127M's ARMv7 Linux 3.10.65 #156 kernel:
+prepared kernel tree matching the supported ARMv7 Linux 3.10.65 builds:
 
 ```sh
 export ANDROID_HOME=/path/to/android-sdk
@@ -115,7 +116,7 @@ gradle clean assembleDebug
 tree from another device or kernel version: the module must have the exact
 `3.10.65 SMP preempt mod_unload ARMv7 p2v8` vermagic.
 
-To package an already-built Generic 2.1 module instead, set `KR_GENERIC_KO`.
+To package an already-built Generic 2.2 module instead, set `KR_GENERIC_KO`.
 In that mode no kernel source tree is required:
 
 ```sh

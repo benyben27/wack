@@ -56,21 +56,12 @@ if [ ! -d "$KERNEL_TREE" ]; then
     exit 1
 fi
 
-# Mainline SUNXI Kconfig may omit the vendor SMP selection. Apply the
-# build-only compatibility selection needed for the KR-7127M module ABI.
-if [ -f "$KERNEL_TREE/arch/arm/mach-sunxi/Kconfig" ]; then
-    grep -q 'select HAVE_SMP' "$KERNEL_TREE/arch/arm/mach-sunxi/Kconfig" || \
-        sed -i '/select ARCH_REQUIRE_GPIOLIB/a\select HAVE_SMP' "$KERNEL_TREE/arch/arm/mach-sunxi/Kconfig"
+# Prepare a fresh public kernel tree with the supplied reference config.
+# An existing .config is preserved; verify it matches the target ABI.
+if [ ! -f "$KERNEL_TREE/.config" ]; then
+    make -C "$ROOT/native" KDIR="$KERNEL_TREE" prepare
 fi
-make -C "$KERNEL_TREE" ARCH=arm CC="$ROOT/native/cc-arm" HOSTCC="gcc -std=gnu11 -fcommon" LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump olddefconfig
-# The KR kernel uses SMP. olddefconfig may default it off, changing the
-# module ABI and vermagic. Restore the vendor-required setting.
-sed -i 's/^# CONFIG_HAVE_SMP is not set$/CONFIG_HAVE_SMP=y/; s/^# CONFIG_SMP is not set$/CONFIG_SMP=y/' "$KERNEL_TREE/.config"
-grep -q '^CONFIG_HAVE_SMP=' "$KERNEL_TREE/.config" || echo 'CONFIG_HAVE_SMP=y' >> "$KERNEL_TREE/.config"
-grep -q '^CONFIG_SMP=' "$KERNEL_TREE/.config" || echo 'CONFIG_SMP=y' >> "$KERNEL_TREE/.config"
-yes '' | make -C "$KERNEL_TREE" ARCH=arm CC="$ROOT/native/cc-arm" HOSTCC="gcc -std=gnu11 -fcommon" LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump oldconfig
-make -C "$KERNEL_TREE" ARCH=arm CC="$ROOT/native/cc-arm" HOSTCC="gcc -std=gnu11 -fcommon" LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump modules_prepare
-make -C "$KERNEL_TREE" ARCH=arm CC="$ROOT/native/cc-arm" HOSTCC="gcc -std=gnu11 -fcommon" LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump M="$ROOT/native" modules
+make -C "$ROOT/native" KDIR="$KERNEL_TREE"
 cp "$ROOT/native/kr_iphone_generic.ko" "$OUT/libkr_iphone_generic.so"
 else
 cp "$KR_GENERIC_KO" "$OUT/libkr_iphone_generic.so"

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Linux 3.10 ARM Kbuild passes some GCC-only switches. Keep the target ARM EABI.
+set -eu
+args=()
+for x in "$@"; do
+    case "$x" in
+        # Kbuild generates constants as pseudo-assembly for the host to parse.
+        -S) args+=(-S -fno-integrated-as) ;;
+        -mapcs|-mno-sched-prolog|-mno-thumb-interwork|-fno-dwarf2-cfi-asm|-fno-ipa-sra|-fno-merge-constants|-fconserve-stack) ;;
+        *) args+=("$x") ;;
+    esac
+done
+exec clang --target=arm-linux-gnueabi "${args[@]}" -Wno-unknown-warning-option -Wno-unused-command-line-argument

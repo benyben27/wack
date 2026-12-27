@@ -9,7 +9,8 @@
  *   4d06dd537f95683aba3651098ae288b7cbff8274
  *   82365cf607366c401a29bd19a4b0fb30783b1691
  *
- * Target: Linux 3.10.65 #156 (ARMv7)
+ * Targets: Linux 3.10.65 #97 and #156 (ARMv7), exact builds only.
+ * Temporary, manual use; disconnect the phone before loading or unloading.
  */
 #include <linux/module.h>
 #include <linux/usb.h>
@@ -74,9 +75,8 @@ static int endpoint(struct kprobe *kp, struct pt_regs *r)
     const struct usb_interface_descriptor *intf;
     if (!atomic_read(&live) || r->ARM_r3 != APPLE || r->ARM_lr != APPLE ||
         !r->ARM_r4 || !r->ARM_r9) return 0;
-    /* #156: r4 = &udev->dev; r9 = parsed interface, desc first.
-     * Only audio would hit the descriptor rewrite. r3 is replaced at
-     * 0xc03a4990/94 on the ordinary path, independently of the comparison. */
+    /* Both builds: r4 = &udev->dev; r9 = parsed interface, desc first.
+     * Only audio would hit the rewrite; the ordinary path replaces r3. */
     intf = (const struct usb_interface_descriptor *)r->ARM_r9;
     if (intf->bInterfaceClass != USB_CLASS_AUDIO) return 0;
     u = to_usb_device((struct device *)r->ARM_r4);
@@ -167,7 +167,80 @@ static int match_ncm(struct kprobe *kp, struct pt_regs *r)
     return 0;
 }
 static struct kprobe ncm_probe = { .symbol_name="usb_match_id", .pre_handler=match_ncm };
-static int __init verify_ncm(void)
+/* Both builds use the same registers and relative probe positions. Absolute
+ * positions and complete instruction windows are checked per linked image.
+ * Never search for a similar instruction sequence or mix profiles. */
+enum site_index { CHOICE, ENDPOINT, SOUND, HID_NAME, SITE_COUNT };
+struct site_image {
+    unsigned long start;
+    u32 expected[8]; /* Four instructions before CMP, CMP and three after. */
+};
+struct kernel_profile {
+    const char *version;
+    u8 build_id[20];
+    struct site_image site[SITE_COUNT];
+    unsigned long match, driver, table;
+};
+static const struct kernel_profile profiles[] __initconst = {
+    {
+        .version = "#97 SMP PREEMPT Fri Apr 20 20:17:59 CST 2018",
+        .build_id = {0xe0,0x4e,0x97,0xf7,0x44,0x76,0xb8,0x8e,0x3d,0x90,
+                     0x09,0xe9,0x0b,0x27,0x33,0xab,0xbf,0xaf,0xbf,0xd0},
+        .site = {
+            [CHOICE] = {0xc03a9f9c, {0xe3500001,0x0a000030,0xe19500b9,0xe30075ac,
+                                     0xe1500007,0x0a000050,0xe5d521e4,0xe35200ff}},
+            [ENDPOINT] = {0xc03a3618, {0xe3a03d06,0xe19430b3,0xe300e5ac,0xe5d75002,
+                                       0xe153000e,0xe3c55080,0x1a00000e,0xea000005}},
+            [SOUND] = {0xc050b124, {0xe1837807,0xe3a03d06,0xe19820b3,0xe30035ac,
+                                    0xe1520003,0x1a00001e,0xe59f33b4,0xe3a01004}},
+            [HID_NAME] = {0xc04a71a0, {0xeb07ddcc,0xe5962024,0xe30035ac,0xe2861d32,
+                                       0xe1520003,0xe5972104,0x1a000006,0xe59f30dc}},
+        },
+        .match = 0xc03a29e0, .driver = 0xc0b0eea8, .table = 0xc0722850,
+    },
+    {
+        .version = "#156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019",
+        .build_id = {0x3f,0x65,0xce,0x8c,0xd1,0x99,0x1d,0x2b,0xd0,0x72,
+                     0xc6,0x56,0x4a,0xe3,0xbf,0x31,0xf6,0x96,0x73,0xd7},
+        .site = {
+            [CHOICE] = {0xc03aaa38, {0xe3500001,0x0a000031,0xe19500b9,0xe30075ac,
+                                     0xe1500007,0x0a000052,0xe5d521e4,0xe35200ff}},
+            [ENDPOINT] = {0xc03a40b4, {0xe3a03d06,0xe19430b3,0xe300e5ac,0xe5d75002,
+                                       0xe153000e,0xe3c55080,0x1a00000e,0xea000005}},
+            [SOUND] = {0xc050c930, {0xe1837807,0xe3a03d06,0xe19820b3,0xe30035ac,
+                                    0xe1520003,0x1a00001e,0xe59f33b4,0xe3a01004}},
+            [HID_NAME] = {0xc04a89ac, {0xeb07ddc9,0xe5962024,0xe30035ac,0xe2861d32,
+                                       0xe1520003,0xe5972104,0x1a000006,0xe59f30dc}},
+        },
+        .match = 0xc03a347c, .driver = 0xc0b12f08, .table = 0xc0723a54,
+    },
+};
+
+static const struct kernel_profile * __init select_profile(void)
+{
+    unsigned long start, end;
+    unsigned int i;
+    struct {
+        u32 namesz, descsz, type;
+        char name[4];
+        u8 id[20];
+    } note;
+
+    if (strcmp(init_utsname()->release, "3.10.65")) return NULL;
+    /* These images each have a single GNU NT_GNU_BUILD_ID note. */
+    start = kallsyms_lookup_name("__start_notes");
+    end = kallsyms_lookup_name("__stop_notes");
+    if (!start || end <= start || end - start != sizeof(note) ||
+        probe_kernel_read(&note, (const void *)start, sizeof(note)) ||
+        note.namesz != 4 || note.descsz != sizeof(note.id) || note.type != 3 ||
+        memcmp(note.name, "GNU", 4)) return NULL;
+    for (i = 0; i < ARRAY_SIZE(profiles); ++i)
+        if (!strcmp(init_utsname()->version, profiles[i].version) &&
+            !memcmp(note.id, profiles[i].build_id, sizeof(note.id))) return &profiles[i];
+    return NULL;
+}
+
+static int __init verify_ncm(const struct kernel_profile *profile)
 {
     unsigned long pc = kallsyms_lookup_name("usb_match_id");
     unsigned long driver = kallsyms_lookup_name("cdc_ncm_driver");
@@ -179,7 +252,7 @@ static int __init verify_ncm(void)
     BUILD_BUG_ON(offsetof(struct usb_host_interface, endpoint) != 20);
     BUILD_BUG_ON(offsetof(struct usb_driver, id_table) != 36);
     /* The two dynamic ftrace slots (3,4) need not equal the disk image. */
-    if (pc != 0xc03a347c || driver != 0xc0b12f08 || table != 0xc0723a54 ||
+    if (pc != profile->match || driver != profile->driver || table != profile->table ||
         probe_kernel_read(&ncm_ids, &((struct usb_driver *)driver)->id_table, sizeof(ncm_ids)) ||
         (unsigned long)ncm_ids != table || probe_kernel_read(words, (const void *)pc, sizeof(words)) ||
         words[0] != 0xe1a0c00d || words[1] != 0xe92dd830 || words[2] != 0xe24cb004 ||
@@ -187,25 +260,17 @@ static int __init verify_ncm(void)
         words[7] != 0x1a000006 || words[8] != 0xea000015) return -ENODEV;
     return 0;
 }
-struct site {
-    struct kprobe probe;
-    unsigned long start;
-    u32 expected[8]; /* Four instructions before CMP, CMP and three after. */
-};
-static struct site sites[] = {
-    { { .symbol_name="usb_choose_configuration", .offset=0xe0, .pre_handler=choose },
-      0xc03aaa38, {0xe3500001,0x0a000031,0xe19500b9,0xe30075ac,0xe1500007,0x0a000052,0xe5d521e4,0xe35200ff} },
-    { { .symbol_name="usb_get_configuration", .offset=0x890, .pre_handler=endpoint },
-      0xc03a40b4, {0xe3a03d06,0xe19430b3,0xe300e5ac,0xe5d75002,0xe153000e,0xe3c55080,0x1a00000e,0xea000005} },
-    { { .symbol_name="usb_audio_probe", .offset=0x108, .pre_handler=sound },
-      0xc050c930, {0xe1837807,0xe3a03d06,0xe19820b3,0xe30035ac,0xe1520003,0x1a00001e,0xe59f33b4,0xe3a01004} },
-    { { .symbol_name="hidraw_connect", .offset=0x8c, .pre_handler=raw_name },
-      0xc04a89ac, {0xeb07ddc9,0xe5962024,0xe30035ac,0xe2861d32,0xe1520003,0xe5972104,0x1a000006,0xe59f30dc} },
+static struct kprobe sites[SITE_COUNT] = {
+    [CHOICE]   = { .symbol_name="usb_choose_configuration", .offset=0xe0, .pre_handler=choose },
+    [ENDPOINT] = { .symbol_name="usb_get_configuration", .offset=0x890, .pre_handler=endpoint },
+    [SOUND]    = { .symbol_name="usb_audio_probe", .offset=0x108, .pre_handler=sound },
+    [HID_NAME] = { .symbol_name="hidraw_connect", .offset=0x8c, .pre_handler=raw_name },
 };
 static struct kprobe *probes[ARRAY_SIZE(sites)+1];
 static int probe_count;
 static int __init generic_init(void)
 {
+    const struct kernel_profile *profile;
     int rc, i;
     BUILD_BUG_ON(sizeof(struct module)!=368 || sizeof(struct kprobe)!=76);
     BUILD_BUG_ON(offsetof(struct module, init)!=188 || offsetof(struct module, exit)!=360);
@@ -215,34 +280,34 @@ static int __init generic_init(void)
     BUILD_BUG_ON(offsetof(struct usb_host_interface, desc)!=0);
     BUILD_BUG_ON(offsetof(struct hid_device, bus)!=0x20 || offsetof(struct hid_device, vendor)!=0x24 || offsetof(struct hid_device, product)!=0x28);
     if (!apply || ncm > 1) return -EINVAL;
-    if (strcmp(init_utsname()->release,"3.10.65") ||
-        strcmp(init_utsname()->version,"#156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019")) return -ENODEV;
+    profile = select_profile();
+    if (!profile) { pr_err("kr_iphone_generic: unsupported kernel build\n"); return -ENODEV; }
     mutex_lock(&module_mutex);
     rc = (find_module("kr_iphone_chooser") || find_module("kr_early_choice") ||
           find_module("kr_ncm_guard")) ? -EBUSY : 0;
     mutex_unlock(&module_mutex);
     if (rc) { pr_err("kr_iphone_generic: conflicting module\n"); return rc; }
     for (i=0; i<ARRAY_SIZE(sites); ++i) {
-        struct site *s=&sites[i];
+        const struct site_image *s = &profile->site[i];
         u32 actual[8];
-        if (kallsyms_lookup_name(s->probe.symbol_name)!=s->start ||
-            probe_kernel_read(actual,(const void *)(s->start+s->probe.offset-16),sizeof(actual)) ||
+        if (!s->start || kallsyms_lookup_name(sites[i].symbol_name)!=s->start ||
+            probe_kernel_read(actual,(const void *)(s->start+sites[i].offset-16),sizeof(actual)) ||
             memcmp(actual,s->expected,sizeof(actual))) {
             pr_err("kr_iphone_generic: incompatible site %d\n",i);
             return -ENODEV;
         }
-        probes[i]=&s->probe;
+        probes[i]=&sites[i];
     }
     probe_count = ARRAY_SIZE(sites);
     if (ncm) {
-        rc = verify_ncm();
+        rc = verify_ncm(profile);
         if (rc) { pr_err("kr_iphone_generic: incompatible NCM lookup\n"); return rc; }
         probes[probe_count++] = &ncm_probe;
     }
     rc=register_kprobes(probes, probe_count);
     if (rc) return rc;
     atomic_set(&live,1);
-    pr_info("kr_iphone_generic: active v2.1 05ac:12a8 generic ncm=%u\n", ncm);
+    pr_info("kr_iphone_generic: active v2.2 05ac:12a8 generic ncm=%u kernel=%s\n", ncm, profile->version);
     return 0;
 }
 static void __exit generic_exit(void)
@@ -256,5 +321,5 @@ static void __exit generic_exit(void)
 module_init(generic_init);
 module_exit(generic_exit);
 MODULE_LICENSE("GPL");
-MODULE_VERSION("2.1");
-MODULE_DESCRIPTION("Experimental KR-7127M #156 USB 05ac:12a8 generic handling and optional NCM exclusion");
+MODULE_VERSION("2.2");
+MODULE_DESCRIPTION("Experimental T3 #97/#156 USB 05ac:12a8 generic handling and optional NCM exclusion");

@@ -24,7 +24,7 @@
     <string name="adb_setting">ADB over Wi-Fi on next apply</string>
     <string name="rootd_setting">Root command daemon on next apply</string>
     <string name="generic_setting">Load generic iPhone USB handler</string>
-    <string name="generic_hint">Generic 2.1: loads with apply=1 and prints stats. NCM mode is selected separately below.</string>
+    <string name="generic_hint">Generic 2.2: loads with apply=1 and prints stats. NCM mode is selected separately below.</string>
     <string name="ncm_backport_setting">NCM backport</string>
     <string name="ncm_backport_hint">ON: apply=1. OFF: apply=1 ncm=0. Change modes only with the phone unplugged.</string>
     <string name="adb_settings">Open system USB debugging settings</string>
