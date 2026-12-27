@@ -84,7 +84,9 @@ The resulting APK is at `app/build/outputs/apk/debug/app-debug.apk`.
 The original chooser module and its toggle are removed. The **Load generic
 iPhone USB handler** preference is **on by default**. When enabled, the app
 checks `/proc/modules` and prints
-`/sys/module/kr_iphone_generic/parameters/stats`.
+`/sys/module/kr_iphone_generic/parameters/stats`. This toggle also controls
+the Android ODEX patch. When Generic is disabled, both the module and ODEX
+patch are skipped; rootd and ADB remain independent.
 
 The Advanced **NCM backport** preference is **on by default** and loads with
 `apply=1`. Turning it off loads with `apply=1 ncm=0`, leaving stock CDC-NCM

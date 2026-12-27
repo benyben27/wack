@@ -76,6 +76,9 @@ When an iPhone reconnects in CarPlay mode, the stock kernel preferentially selec
 
 With the generic handler enabled, Linux uses its standard USB configuration selection logic. On the tested iPhone, Linux selects configuration 1, leaving Open Headunit free to switch to configuration 6.
 
+The Generic toggle controls both this module and the Android ODEX patch. When
+Generic is disabled, both are skipped; rootd and ADB remain independent.
+
 The kernel module (`kr_iphone_generic.ko`) bypasses Apple-specific checks in four kernel functions, restoring their standard Linux behavior.
 
 | Function | What changes with WACK |
