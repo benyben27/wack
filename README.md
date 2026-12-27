@@ -13,9 +13,9 @@ So far, I’ve found three firmware versions that may work with WACK:
 
 | Firmware version (`ro.tw.version`) | Firmware date | Kernel version | Tested |
 | --- | --- | --- | --- |
-| `V8.2.3_20200527.092726_KED18-0395-GT` | May 27, 2020 — 09:27:26 | `3.10.65 #156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019` | **On my car** |
-| `V8.2.3_20201221.174412_KED18-0395-GT` | December 21, 2020 — 17:44:12 | `3.10.65 #156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019` | Emulator only |
 | `V8.2.3_20180612.133313_KED3-0395-i145` | June 12, 2018 — 13:33:13 | `3.10.65 #97 SMP PREEMPT Fri Apr 20 20:17:59 CST 2018` | Emulator only |
+| **`V8.2.3_20200527.092726_KED18-0395-GT`** | **May 27, 2020 — 09:27:26** | **`3.10.65 #156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019`** | **On my car** |
+| `V8.2.3_20201221.174412_KED18-0395-GT` | December 21, 2020 — 17:44:12 | `3.10.65 #156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019` | Emulator only |
 
 **May 2020 is the only version I’ve tested in my car**, using a 2023 Suzuki
 Ignis (Israeli market), a KR-7127M (Allwinner T3, ARMv7), Android 6.0.1, and
