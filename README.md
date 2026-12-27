@@ -40,24 +40,12 @@ the 2019 Jimny installation documents. That suggests i145 may identify the
 head unit used there, but I only have the version string—not its firmware or
 kernel—so I can’t claim that WACK supports it.
 
-The `R16BT 4 NEW GUI` files are a different platform altogether. Decrypting
-them identified a QuadCore-R16 / astar-y3 device with this fingerprint:
-
-```text
-TW/astar_y3/astar-y3:4.4.2/KVT49L/20160129:eng/test-keys
-```
-
-It has Apple-specific behavior too: its kernel contains the `Find Apple ipod
-HID` and `Find Apple ipod Audio` paths. Its full kernel string is:
-
-```text
-Linux version 3.4.39 (john@ubuntu) (gcc version 4.6.3 20120201 (prerelease) (crosstool-NG linaro-1.13.1-2012.02-20120222 - Linaro GCC 2012.02) ) #143 SMP PREEMPT Wed Mar 1 15:47:06 CST 2017
-```
-
-I didn’t pursue this one because Android 4.4.2 (KitKat, API 19) is below
-Open Headunit’s minimum supported Android version, so it is **not supported**.
-
-It also means this Apple-specific nonsense dates back to at least 2017.
+The `R16BT 4 NEW GUI` files are a QuadCore-R16 / astar-y3 device
+(`TW/astar_y3/astar-y3:4.4.2/KVT49L/20160129:eng/test-keys`) with the same
+Apple-specific HID/audio behavior. Its kernel is
+`3.4.39 #143 SMP PREEMPT Wed Mar 1 15:47:06 CST 2017`, showing this behavior
+existed at least as far back as 2017. Android 4.4.2 is below Open Headunit’s
+minimum, so I didn’t pursue it—it is **not supported**.
 
 
 ## Why I made WACK systemless
