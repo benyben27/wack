@@ -55,8 +55,6 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           WACK_RELEASE_KEYSTORE_BASE64: ${{ secrets.WACK_RELEASE_KEYSTORE_BASE64 }}
-          WACK_KEYSTORE_PASSWORD: ${{ secrets.WACK_KEYSTORE_PASSWORD }}
-          WACK_KEY_PASSWORD: ${{ secrets.WACK_KEY_PASSWORD }}
         run: |
           set -eu
           KEYSTORE="$RUNNER_TEMP/wack-release.p12"
@@ -65,8 +63,8 @@ jobs:
           "$APKSIGNER" sign \
             --ks "$KEYSTORE" \
             --ks-type PKCS12 \
-            --ks-pass env:WACK_KEYSTORE_PASSWORD \
-            --key-pass env:WACK_KEY_PASSWORD \
+            --ks-pass pass: \
+            --key-pass pass: \
             --out app/build/outputs/apk/release/wack-release.apk \
             app/build/outputs/apk/release/app-release-unsigned.apk
           "$APKSIGNER" verify --verbose app/build/outputs/apk/release/wack-release.apk

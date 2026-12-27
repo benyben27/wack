@@ -194,14 +194,14 @@ ignored by Git. See [BUILDING.md](BUILDING.md) for additional build details.
 The workflow in `.github/workflows/build.yml` performs the same public-kernel
 and release build on GitHub and uploads the APKs as artifacts. Pull requests
 produce an unsigned APK without accessing signing secrets. Pushes and manual
-runs can also produce a signed APK when these repository secrets are set:
+runs can also produce a signed APK when this repository secret is set:
 
-- `WACK_RELEASE_KEYSTORE_BASE64`: base64-encoded `release.p12`
-- `WACK_KEYSTORE_PASSWORD`: keystore password
-- `WACK_KEY_PASSWORD`: private-key password
+- `WACK_RELEASE_KEYSTORE_BASE64`: base64-encoded PKCS12 keystore with an
+  empty keystore and private-key password
 
-The keystore is decoded only into the runner’s temporary directory and is not
-committed. You can also run the workflow manually from the **Actions** tab.
+No separate password secrets are required. The keystore is decoded only into
+the runner’s temporary directory and is not committed. You can also run the
+workflow manually from the **Actions** tab.
 
 ## License
 
