@@ -8,12 +8,16 @@ if [ -n "${ANDROID_NDK_CLANG:-}" ]; then
 elif command -v armv7a-linux-androideabi23-clang >/dev/null 2>&1; then
     CLANG=$(command -v armv7a-linux-androideabi23-clang)
 else
-    SDK=${ANDROID_NDK_HOME:-${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}}
-    if [ -z "$SDK" ]; then
-        echo 'Set ANDROID_NDK_CLANG, ANDROID_NDK_HOME, ANDROID_HOME, or ANDROID_SDK_ROOT.' >&2
-        exit 1
+    if [ -n "${ANDROID_NDK_HOME:-}" ]; then
+        NDK=$ANDROID_NDK_HOME
+    else
+        SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}
+        if [ -z "$SDK" ]; then
+            echo 'Set ANDROID_NDK_CLANG, ANDROID_NDK_HOME, ANDROID_HOME, or ANDROID_SDK_ROOT.' >&2
+            exit 1
+        fi
+        NDK=$(find "$SDK/ndk" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
     fi
-    NDK=$(find "$SDK/ndk" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
     CLANG="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi23-clang"
 fi
 if [ ! -x "$CLANG" ]; then
