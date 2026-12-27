@@ -13,9 +13,23 @@ So far, I’ve found three firmware versions that may work with WACK:
 
 | Firmware version (`ro.tw.version`) | Firmware date | Kernel version | Tested |
 | --- | --- | --- | --- |
-| `V8.2.3_20180612.133313_KED3-0395-i145` | June 12, 2018 — 13:33:13 | `3.10.65 #97 SMP PREEMPT Fri Apr 20 20:17:59 CST 2018` | Emulator only |
 | `V8.2.3_20200527.092726_KED18-0395-GT` | May 27, 2020 — 09:27:26 | `3.10.65 #156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019` | **On my car** |
 | `V8.2.3_20201221.174412_KED18-0395-GT` | December 21, 2020 — 17:44:12 | `3.10.65 #156 SMP PREEMPT Wed Apr 10 16:41:29 CST 2019` | Emulator only |
+| `V8.2.3_20180612.133313_KED3-0395-i145` | June 12, 2018 — 13:33:13 | `3.10.65 #97 SMP PREEMPT Fri Apr 20 20:17:59 CST 2018` | Emulator only |
+
+**May 2020 is the only version I’ve tested in my car**, using a 2023 Suzuki
+Ignis (Israeli market), a KR-7127M (Allwinner T3, ARMv7), Android 6.0.1, and
+Open Headunit `4.2.0-beta1` (build 129) with Android Auto and CarPlay enabled.
+WACK was developed against that version.
+
+December 2020 uses the **exact same kernel and ramdisk** as May 2020, so I
+strongly expect WACK to work with it. I just haven’t tested it in the car
+myself.
+
+KED3 from 2018 is a different case. Its `#97` kernel required separate
+compatibility changes, and the firmware string suggests it may belong to a
+different head unit altogether. Generic 2.2 includes support for it, but I
+don’t know whether it will work in practice.
 
 I also found a reference to `V8.2.3_20180726.140450_KED18-0395-i145` in
 the 2019 Jimny installation documents. That suggests i145 may identify the
@@ -40,20 +54,6 @@ I didn’t pursue this one because Android 4.4.2 (KitKat, API 19) is below
 Open Headunit’s minimum supported Android version. Generic 2.2 also only
 accepts the exact 3.10.65 #97 and #156 kernels above, not this 3.4.39 #143
 kernel.
-
-**May 2020 is the only version I’ve tested in my car**, using a 2023 Suzuki
-Ignis (Israeli market), a KR-7127M (Allwinner T3, ARMv7), Android 6.0.1, and
-Open Headunit `4.2.0-beta1` (build 129) with Android Auto and CarPlay enabled.
-WACK was developed against that version.
-
-The December 2020 firmware uses the **exact same kernel and ramdisk** as the
-May version, so I strongly expect WACK to work with it. I just haven’t tested
-it in the car myself.
-
-The 2018 KED3 firmware is a different case. Its `#97` kernel required separate
-compatibility changes, and the firmware string suggests it may belong to a
-different head unit altogether. Generic 2.2 includes support for it, but I
-don’t know whether it will work in practice.
 
 All three versions have been tested in an emulator. From experience, **an
 emulator test doesn’t guarantee that something will work on the actual head
