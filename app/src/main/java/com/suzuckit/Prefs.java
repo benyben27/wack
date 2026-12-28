@@ -13,6 +13,7 @@ public class Prefs {
     private static final String KEY_GENERIC = "generic_enabled";
     private static final String KEY_ROOTD = "rootd_enabled";
     private static final String KEY_NCM = "ncm_backport_enabled";
+    private static final String KEY_ADB_KEY_URI = "adb_key_uri";
     static final String KEY_POSTCMD = "post_root_cmd";
 
     public static boolean bootEnabled(Context c) {
@@ -41,6 +42,17 @@ public class Prefs {
     public static void setAdbEnabled(Context c, boolean on) {
         c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_ADB, on).apply();
+    }
+
+    /** Optional ADB public-key document to authorize on the next root run. */
+    public static String adbKeyUri(Context c) {
+        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_ADB_KEY_URI, "");
+    }
+
+    public static void setAdbKeyUri(Context c, String uri) {
+        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_ADB_KEY_URI, uri == null ? "" : uri).apply();
     }
 
     /** Generic USB handler. On by default; applies on next root run. */

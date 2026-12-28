@@ -16,12 +16,13 @@ import android.widget.TextView;
 
 public class MainActivity extends Activity implements ExploitRunner.Listener {
     private static final int LOG_LIMIT = 32768;
+    private static final int REQUEST_ADB_KEY = 7317;
     private final Handler ui = new Handler();
     private TextView log, status, runResult;
     private View warningBox;
     private ScrollView logScroll;
     private ImageView bootStatusChip;
-    private Button adbSettings, apply;
+    private Button adbSettings, apply, selectAdbKey;
     private Switch generic, boot, adb, rootd, ncm;
     private boolean running;
 
@@ -44,6 +45,7 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         rootd = findViewById(R.id.toggleRootd);
         ncm = findViewById(R.id.toggleNcmBackport);
         adbSettings = findViewById(R.id.adbSettings);
+        selectAdbKey = findViewById(R.id.btnSelectAdbKey);
         syncPreferences();
 
         boot.setOnClickListener(v -> {
@@ -56,6 +58,7 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
             ncm.setEnabled(generic.isChecked() && !running);
         });
         adb.setOnClickListener(v -> Prefs.setAdbEnabled(this, adb.isChecked()));
+        selectAdbKey.setOnClickListener(v -> selectAdbKey());
         rootd.setOnClickListener(v -> Prefs.setRootdEnabled(this, rootd.isChecked()));
         ncm.setOnClickListener(v -> Prefs.setNcmBackportEnabled(this, ncm.isChecked()));
         adbSettings.setOnClickListener(v -> {
@@ -85,6 +88,12 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         adbSettings.setText(getString(R.string.adb_current, value == 1 ? "ON" : value == 0 ? "OFF" : "unknown"));
         refreshGuardUi();
         refreshBootStatus();
+        refreshAdbKeyButton();
+    }
+
+    private void refreshAdbKeyButton() {
+        selectAdbKey.setText(Prefs.adbKeyUri(this).isEmpty()
+                ? R.string.select_adb_key : R.string.adb_key_selected);
     }
 
     private void refreshBootStatus() {
@@ -131,6 +140,37 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         adb.setEnabled(!running);
         rootd.setEnabled(!running);
         ncm.setEnabled(Prefs.genericEnabled(this) && !running);
+        selectAdbKey.setEnabled(!running);
+    }
+
+    private void selectAdbKey() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.setType("*/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try {
+            startActivityForResult(intent, REQUEST_ADB_KEY);
+        } catch (ActivityNotFoundException e) {
+            log("No document picker is available for the ADB public key");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_ADB_KEY || resultCode != RESULT_OK || data == null) return;
+        android.net.Uri uri = data.getData();
+        if (uri == null) return;
+        try {
+            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException e) {
+            log("Could not retain access to the selected public key");
+            return;
+        }
+        Prefs.setAdbKeyUri(this, uri.toString());
+        refreshAdbKeyButton();
+        log("ADB public key selected; it will be authorized on the next apply");
     }
 
     private void runExploit() {

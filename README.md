@@ -112,6 +112,11 @@ WACK uses Dirty COW (CVE-2016-5195) to obtain a temporary root shell, patch the 
 
 The ADB shell runs as the unprivileged `shell` user.
 
+**Select pubkey** remembers a public-key document and authorizes it on the next
+apply. WACK appends it to `/data/misc/adb/adb_keys` only if the same key is not
+already present. Existing keys are preserved, and no key is written until ADB
+is enabled and the exploit runs.
+
 ### rootd
 
 I made `rootd` for testing and left it in for anyone who wants to dick around, debug, or even turn this into a proper root solution with a proper `su`.
