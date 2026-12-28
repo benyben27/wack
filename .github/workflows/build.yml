@@ -4,9 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing tag to publish (for example v1.1)
+        description: Release tag (e.g. v1.2.0 or v1.2.0-beta.1). Leave blank on a branch to build only.
         required: false
         type: string
+      prerelease:
+        description: Publish as a pre-release without changing Latest (requires a tag)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,6 +23,23 @@ jobs:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check pre-release tag
+        if: inputs.prerelease
+        env:
+          TAG: ${{ inputs.release_tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+        run: |
+          if [[ -z "$TAG" || "$TAG" == -* ]] || ! git check-ref-format "refs/tags/$TAG"; then
+            echo '::error::Enter a valid pre-release tag, e.g. v1.2.0-beta.1.'
+            exit 1
+          fi
+          # A pre-existing tag must identify the exact commit we are building.
+          refs=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          if [[ -n "$refs" ]] && ! grep -q "^$(git rev-parse HEAD)[[:space:]]" <<< "$refs"; then
+            echo '::error::This tag points to another commit. Select that ref or enter a new tag.'
+            exit 1
+          fi
+          echo "PRERELEASE_TAG=$TAG" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
@@ -72,8 +93,22 @@ jobs:
           "$APKSIGNER" verify --verbose app/build/outputs/apk/release/wack-release.apk
           rm -f "$KEYSTORE"
 
+      - name: Publish GitHub pre-release
+        if: inputs.prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=".github/RELEASE_NOTES/$PRERELEASE_TAG.md"
+          args=(--generate-notes)
+          if [[ -f "$notes" ]]; then args=(--notes-file "$notes"); fi
+          # Create only: never convert an existing stable release into a pre-release.
+          gh release create "$PRERELEASE_TAG" --target "$(git rev-parse HEAD)" \
+            --title "WACK $PRERELEASE_TAG" --prerelease --latest=false "${args[@]}" \
+            app/build/outputs/apk/release/wack-release.apk \
+            app/build/outputs/apk/release/app-release-unsigned.apk
+
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
+        if: ${{ !inputs.prerelease && (startsWith(github.ref, 'refs/tags/') || inputs.release_tag != '') }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
