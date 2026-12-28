@@ -14,6 +14,7 @@ public class Prefs {
     private static final String KEY_ROOTD = "rootd_enabled";
     private static final String KEY_NCM = "ncm_backport_enabled";
     private static final String KEY_ADB_KEY_URI = "adb_key_uri";
+    private static final String KEY_FORCE_RENEG = "force_renegotiation_enabled";
     static final String KEY_POSTCMD = "post_root_cmd";
 
     public static boolean bootEnabled(Context c) {
@@ -75,6 +76,17 @@ public class Prefs {
     public static void setNcmBackportEnabled(Context c, boolean on) {
         c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_NCM, on).apply();
+    }
+
+    /** Optional iPhone mode renegotiation. Off by default. */
+    public static boolean forceRenegotiationEnabled(Context c) {
+        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_FORCE_RENEG, false);
+    }
+
+    public static void setForceRenegotiationEnabled(Context c, boolean on) {
+        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_FORCE_RENEG, on).apply();
     }
 
     /** Local root command daemon. Off by default; existing explicit choices are retained. */

@@ -5,6 +5,7 @@ The APK contains native ARMv7 artifacts built from the sources in `native/`:
 - `libexploit.so` from `native/dcdbgd.c`
 - `libpayload.so` from `native/usb-apple-ram-patch.c`
 - `librootd.so` from `native/rootd.c`
+- `libiphone_renegotiate.so` from `native/iphone-renegotiate.cpp`
 - `libkr_iphone_generic.so` from `native/kr_iphone_generic.c`
 
 `build-native.sh` refreshes these files in `app/src/main/jniLibs/armeabi-v7a/`

@@ -48,6 +48,10 @@ build native/dcdbgd.c libexploit.so -O2
 build native/usb-apple-ram-patch.c libpayload.so -Os
 build native/rootd.c librootd.so -O2
 
+"${CLANG}++" -std=c++17 -O2 -static \
+    -o "$OUT/libiphone_renegotiate.so" "$ROOT/native/iphone-renegotiate.cpp"
+llvm-strip "$OUT/libiphone_renegotiate.so"
+
 # Build Generic with Kbuild only when no prebuilt KR_GENERIC_KO was supplied.
 if [ -z "${KR_GENERIC_KO:-}" ]; then
 KERNEL_TREE=${KR_KERNEL_SRC:-${KERNEL_SRC:-}}
@@ -71,5 +75,5 @@ else
 cp "$KR_GENERIC_KO" "$OUT/libkr_iphone_generic.so"
 fi
 
-printf 'Built %s, %s and %s in %s\n' libexploit.so libpayload.so librootd.so "$OUT"
+printf 'Built %s, %s, %s and %s in %s\n' libexploit.so libpayload.so librootd.so libiphone_renegotiate.so "$OUT"
 printf 'Built %s in %s\n' libkr_iphone_generic.so "$OUT"

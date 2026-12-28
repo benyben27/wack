@@ -25,6 +25,7 @@
     <string name="generic_setting">Load generic iPhone USB handler</string>
     <string name="generic_hint">Generic 2.2: loads with apply=1 and prints stats. NCM mode is selected separately below.</string>
     <string name="ncm_backport_setting">NCM workaround</string>
+    <string name="force_renegotiation_setting">Force iPhone renegotiation</string>
     <string name="ncm_backport_hint">ON: apply=1. OFF: apply=1 ncm=0. Change modes only with the phone unplugged.</string>
     <string name="select_adb_key">Select pubkey</string>
     <string name="adb_key_selected">Pubkey selected</string>

@@ -211,5 +211,6 @@ WACK is licensed under the GNU General Public License version 2 only ([GPL-2.0-o
 
 ## Notes
 
-1. **Latched** means WACK recorded a patch attempt. It doesn't indicate a crash. A clean rooted run clears the latch automatically after two minutes without a crash, reboot, or interruption. If the head unit freezes repeatedly, power it off within those two minutes so the latch remains set.
-2. Open Headunit requires MFi keys for native CarPlay. You'll need to configure them separately. WACK doesn't include or provide them.
+1. **Latched** means WACK recorded a patch attempt. It doesn't indicate a crash. A clean rooted run clears the latch automatically after two minutes without a crash, reboot, or interruption. The runner now exits explicitly after the command chain, which should hopefully fix boot activation unlatching. If the head unit freezes repeatedly, power it off within those two minutes so the latch remains set.
+2. **Force iPhone renegotiation** is optional and runs as root after both USB patches. If more than one device is plugged in, renegotiation is skipped. The first phone you reconnect manually should, in theory, still get CarPlay. It's both lazy and elegant.
+3. Open Headunit requires MFi keys for native CarPlay. You'll need to configure them separately. WACK doesn't include or provide them.

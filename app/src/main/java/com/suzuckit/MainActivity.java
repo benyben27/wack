@@ -23,7 +23,7 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
     private ScrollView logScroll;
     private ImageView bootStatusChip;
     private Button adbSettings, apply, selectAdbKey;
-    private Switch generic, boot, adb, rootd, ncm;
+    private Switch generic, boot, adb, rootd, ncm, forceReneg;
     private boolean running;
 
     @Override
@@ -44,6 +44,7 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         adb = findViewById(R.id.toggleAdb);
         rootd = findViewById(R.id.toggleRootd);
         ncm = findViewById(R.id.toggleNcmBackport);
+        forceReneg = findViewById(R.id.toggleForceReneg);
         adbSettings = findViewById(R.id.adbSettings);
         selectAdbKey = findViewById(R.id.btnSelectAdbKey);
         syncPreferences();
@@ -56,11 +57,17 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         generic.setOnClickListener(v -> {
             Prefs.setGenericEnabled(this, generic.isChecked());
             ncm.setEnabled(generic.isChecked() && !running);
+            forceReneg.setEnabled(generic.isChecked() && ncm.isChecked() && !running);
         });
         adb.setOnClickListener(v -> Prefs.setAdbEnabled(this, adb.isChecked()));
         selectAdbKey.setOnClickListener(v -> selectAdbKey());
         rootd.setOnClickListener(v -> Prefs.setRootdEnabled(this, rootd.isChecked()));
-        ncm.setOnClickListener(v -> Prefs.setNcmBackportEnabled(this, ncm.isChecked()));
+        ncm.setOnClickListener(v -> {
+            Prefs.setNcmBackportEnabled(this, ncm.isChecked());
+            forceReneg.setEnabled(generic.isChecked() && ncm.isChecked() && !running);
+        });
+        forceReneg.setOnClickListener(v ->
+                Prefs.setForceRenegotiationEnabled(this, forceReneg.isChecked()));
         adbSettings.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
@@ -114,6 +121,7 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         adb.setChecked(Prefs.adbEnabled(this));
         rootd.setChecked(Prefs.rootdEnabled(this));
         ncm.setChecked(Prefs.ncmBackportEnabled(this));
+        forceReneg.setChecked(Prefs.forceRenegotiationEnabled(this));
     }
 
     private void rearmGuard() {
@@ -140,6 +148,8 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         adb.setEnabled(!running);
         rootd.setEnabled(!running);
         ncm.setEnabled(Prefs.genericEnabled(this) && !running);
+        forceReneg.setEnabled(Prefs.genericEnabled(this)
+                && Prefs.ncmBackportEnabled(this) && !running);
         selectAdbKey.setEnabled(!running);
     }
 
