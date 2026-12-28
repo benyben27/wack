@@ -6,40 +6,40 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_hebrew" translatable="false">עברית</string>
     <string name="language_russian" translatable="false">Русский</string>
-    <string name="guard_heading">Safety guard</string>
-    <string name="guard_armed">Armed · One attempt available</string>
-    <string name="guard_latched">Latched after an attempt. This does not mean the unit crashed. Re-arm only when stable.</string>
-    <string name="guard_running">Running · This attempt has consumed the manual arm.</string>
+    <string name="guard_heading">Safety</string>
+    <string name="guard_armed">Safety off · One attempt available</string>
+    <string name="guard_latched">Safety engaged after an attempt. This does not necessarily indicate a crash. Release only when the system is stable.</string>
+    <string name="guard_running">Running · Safety re-engaged</string>
     <string name="guard_veto">Blocked by /sdcard/noroot or unavailable storage.</string>
-    <string name="reset_guard">Re-arm for one attempt</string>
-    <string name="run_exploit">Apply now</string>
+    <string name="reset_guard">Release safety for one attempt</string>
+    <string name="run_exploit">Apply</string>
     <string name="run_in_progress">Applying…</string>
-    <string name="boot_setting">Apply after boot</string>
-    <string name="boot_failure_title">WACK automatic run failed</string>
-    <string name="boot_blocked_guard">Automatic run blocked: the bootloop guard is latched. Open WACK to review and reset it.</string>
-    <string name="boot_blocked_killswitch">Automatic run blocked: the external noroot killswitch is present or storage is unavailable.</string>
-    <string name="boot_run_failed">Automatic run failed: exit code %1$d, root confirmed: %2$s.</string>
-    <string name="boot_status_success">Last automatic boot run succeeded</string>
-    <string name="boot_status_failure">Last automatic boot run failed: %1$s</string>
-    <string name="boot_hint">Runs immediately after boot. A clean rooted run clears the guard after 2 minutes; a crash or reboot keeps it latched.</string>
-    <string name="show_advanced">Show advanced settings</string>
-    <string name="hide_advanced">Hide advanced settings</string>
+    <string name="boot_setting">Auto-apply after boot</string>
+    <string name="boot_failure_title">WACK · Auto-apply failed</string>
+    <string name="boot_blocked_guard">Auto-apply blocked. Safety is engaged. Open WACK to review and release it.</string>
+    <string name="boot_blocked_killswitch">Auto-apply blocked. The noroot file exists or storage is unavailable.</string>
+    <string name="boot_run_failed">Auto-apply failed. Exit code: %1$d · Root confirmed: %2$s</string>
+    <string name="boot_status_success">Last auto-apply succeeded</string>
+    <string name="boot_status_failure">Last auto-apply failed: %1$s</string>
+    <string name="boot_hint">Runs immediately after boot. Safety is released after 2 minutes of stable operation with root access. A crash or reboot keeps it engaged.</string>
+    <string name="advanced_settings">Advanced settings</string><string name="show_advanced">@string/advanced_settings</string>
+    <string name="hide_advanced">@string/advanced_settings</string>
     <string name="adb_setting">ADB over Wi-Fi on next apply</string>
     <string name="rootd_setting">Root command daemon on next apply</string>
-    <string name="generic_setting">Load generic iPhone USB handler</string>
+    <string name="generic_setting">Kernel module · Treat iPhone as a standard USB device</string>
     <string name="generic_hint">Generic 2.2: loads with apply=1 and prints stats. NCM mode is selected separately below.</string>
-    <string name="ncm_backport_setting">NCM workaround</string>
-    <string name="force_renegotiation_setting">Force iPhone renegotiation</string>
+    <string name="ncm_backport_setting">Disable kernel NCM driver for iPhone</string>
+    <string name="force_renegotiation_setting">Force iPhone USB renegotiation</string>
     <string name="ncm_backport_hint">ON: apply=1. OFF: apply=1 ncm=0. Change modes only with the phone unplugged.</string>
-    <string name="select_adb_key">Select pubkey</string>
-    <string name="adb_key_selected">Pubkey selected</string>
+    <string name="select_adb_key">Select public key</string>
+    <string name="adb_key_selected">Public key selected</string>
     <string name="adb_settings">Open system USB debugging settings</string>
     <string name="adb_current">System USB debugging: %1$s · Open settings</string>
     <string name="log_title">Session log</string>
-    <string name="result_idle">No manual run this session.</string>
+    <string name="result_idle">No manual runs this session.</string>
     <string name="result_running">Attempt in progress…</string>
     <string name="result_root">Root confirmed · Waiting for completion</string>
     <string name="result_complete">Runner finished · See log for patch status</string>
-    <string name="result_failed">Runner failed · Exit %1$d</string>
-    <string name="result_blocked">Attempt blocked · Check the safety guard</string>
+    <string name="result_failed">Runner failed · Exit code: %1$d</string>
+    <string name="result_blocked">Attempt blocked · Check the safety</string>
 </resources>

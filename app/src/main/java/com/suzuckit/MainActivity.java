@@ -82,10 +82,12 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
 
         View advanced = findViewById(R.id.advancedOptions);
         Button advancedButton = findViewById(R.id.advancedButton);
+        advancedButton.setText(getString(R.string.show_advanced) + " ▼");
         advancedButton.setOnClickListener(v -> {
             boolean show = advanced.getVisibility() != View.VISIBLE;
             advanced.setVisibility(show ? View.VISIBLE : View.GONE);
-            advancedButton.setText(show ? R.string.hide_advanced : R.string.show_advanced);
+            advancedButton.setText(getString(show ? R.string.hide_advanced : R.string.show_advanced)
+                    + (show ? " ▲" : " ▼"));
         });
         findViewById(R.id.btnResetGuard).setOnClickListener(v -> rearmGuard());
         apply.setOnClickListener(v -> runExploit());

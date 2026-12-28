@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_subtitle">\u200FSuzuki KR-7127M · ניהול התאמות</string>
+    <string name="language_setting">🌐</string>
+    <!-- Safety -->
+    <string name="guard_heading">נצרה</string>
+    <string name="guard_armed">נצרה משוחררת · נותר ניסיון אחד</string>
+    <string name="guard_latched">הנצרה הופעלה לאחר ניסיון הרצה. אין זה אומר בהכרח שהמערכת קרסה. יש לשחרר את הנצרה רק כשהמערכת יציבה.</string>
+    <string name="guard_running">ההרצה מתבצעת · הנצרה הופעלה מחדש</string>
+    <string name="guard_veto">ההרצה נחסמה. הקובץ \u200E/sdcard/noroot\u200E קיים או שהאחסון אינו זמין.</string>
+    <string name="reset_guard">שחרר את הנצרה לניסיון אחד</string>
+    <!-- Manual run -->
+    <string name="run_exploit">החל</string>
+    <string name="run_in_progress">מחיל…</string>
+    <!-- Auto-apply -->
+    <string name="boot_setting">החלה אוטומטית לאחר האתחול</string>
+    <string name="boot_failure_title">\u200FWACK · ההחלה האוטומטית נכשלה</string>
+    <string name="boot_blocked_guard">הנצרה חסמה את ההחלה האוטומטית. פתח את WACK לבדיקה ולשחרור הנצרה.</string>
+    <string name="boot_blocked_killswitch">ההחלה האוטומטית נחסמה. הקובץ noroot קיים או שהאחסון אינו זמין.</string>
+    <string name="boot_run_failed">ההחלה האוטומטית נכשלה. קוד יציאה: %1$d · הרשאות root אומתו: %2$s</string>
+    <string name="boot_status_success">ההחלה האוטומטית האחרונה הצליחה</string>
+    <string name="boot_status_failure">ההחלה האוטומטית האחרונה נכשלה: %1$s</string>
+    <string name="boot_hint">ההרצה מתחילה מיד לאחר האתחול. הנצרה משתחררת לאחר שתי דקות של פעולה תקינה עם הרשאות root. במקרה של קריסה או אתחול מחדש הנצרה נשארת מופעלת.</string>
+    <!-- Advanced settings -->
+    <string name="advanced_settings">הגדרות מתקדמות</string>
+    <string name="show_advanced">@string/advanced_settings</string>
+    <string name="hide_advanced">@string/advanced_settings</string>
+    <string name="adb_setting">הפעלת ADB דרך Wi-Fi בהחלה הבאה</string>
+    <string name="rootd_setting">הפעלת daemon לפקודות root בהחלה הבאה</string>
+    <string name="generic_setting">מודול ליבה · התייחסות לאייפון כהתקן USB רגיל</string>
+    <string name="ncm_backport_setting">השבתת דרייבר NCM בליבה עבור אייפון</string>
+    <string name="force_renegotiation_setting">אלץ תיאום USB מחדש עם האייפון</string>
+    <string name="select_adb_key">בחר מפתח ציבורי</string>
+    <string name="adb_key_selected">נבחר מפתח ציבורי</string>
+    <string name="adb_settings">פתח את הגדרות המערכת לניפוי באגים דרך USB</string>
+    <string name="adb_current">ניפוי באגים דרך USB במערכת: %1$s · פתח הגדרות</string>
+    <!-- Session log -->
+    <string name="log_title">יומן ההפעלה</string>
+    <string name="result_idle">לא בוצעה הרצה ידנית בהפעלה הנוכחית.</string>
+    <string name="result_running">הניסיון מתבצע…</string>
+    <string name="result_root">הרשאות root אומתו · ממתין לסיום</string>
+    <string name="result_complete">ההרצה הסתיימה · בדוק את מצב ההתאמות ביומן</string>
+    <string name="result_failed">ההרצה נכשלה · קוד יציאה: %1$d</string>
+    <string name="result_blocked">הניסיון נחסם · בדוק את מצב הנצרה</string>
+</resources>

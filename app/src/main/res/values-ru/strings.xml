@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_subtitle">Suzuki KR-7127M · Управление патчами</string>
+    <string name="language_setting">🌐</string>
+    <!-- Safety -->
+    <string name="guard_heading">Предохранитель</string>
+    <string name="guard_armed">Снято с предохранителя · Доступна одна попытка</string>
+    <string name="guard_latched">После попытки запуска предохранитель включён. Это не обязательно означает, что произошёл сбой. Снимайте с предохранителя только при стабильной работе системы.</string>
+    <string name="guard_running">Идёт запуск · Предохранитель снова включён</string>
+    <string name="guard_veto">Запуск заблокирован. Обнаружен файл /sdcard/noroot или хранилище недоступно.</string>
+    <string name="reset_guard">Снять с предохранителя на одну попытку</string>
+    <!-- Manual run -->
+    <string name="run_exploit">Применить</string>
+    <string name="run_in_progress">Применение…</string>
+    <!-- Auto-apply -->
+    <string name="boot_setting">Автоприменение после загрузки</string>
+    <string name="boot_failure_title">WACK · Ошибка автоприменения</string>
+    <string name="boot_blocked_guard">Автоприменение заблокировано. Проверьте и отключите предохранитель в WACK.</string>
+    <string name="boot_blocked_killswitch">Автоприменение заблокировано. Обнаружен файл noroot или хранилище недоступно.</string>
+    <string name="boot_run_failed">Ошибка автоприменения. Код выхода: %1$d · Root-доступ подтверждён: %2$s</string>
+    <string name="boot_status_success">Последнее автоприменение прошло успешно</string>
+    <string name="boot_status_failure">Ошибка последнего автоприменения: %1$s</string>
+    <string name="boot_hint">Запуск сразу после загрузки. Через 2 минуты стабильной работы с root-доступом предохранитель отключается. При сбое или перезагрузке он остаётся включённым.</string>
+    <!-- Advanced settings -->
+    <string name="advanced_settings">Расширенные настройки</string>
+    <string name="show_advanced">@string/advanced_settings</string>
+    <string name="hide_advanced">@string/advanced_settings</string>
+    <string name="adb_setting">ADB по Wi-Fi при следующем применении</string>
+    <string name="rootd_setting">Демон root-команд при следующем применении</string>
+    <string name="generic_setting">Модуль ядра · iPhone как обычное USB-устройство</string>
+    <string name="ncm_backport_setting">Отключение драйвера NCM в ядре для iPhone</string>
+    <string name="force_renegotiation_setting">Повторить согласование USB с iPhone</string>
+    <string name="select_adb_key">Выбрать открытый ключ</string>
+    <string name="adb_key_selected">Открытый ключ выбран</string>
+    <string name="adb_settings">Открыть системные настройки отладки по USB</string>
+    <string name="adb_current">Отладка по USB в системе: %1$s · Открыть настройки</string>
+    <!-- Session log -->
+    <string name="log_title">Журнал сеанса</string>
+    <string name="result_idle">В этом сеансе ручных запусков не было.</string>
+    <string name="result_running">Идёт запуск…</string>
+    <string name="result_root">Root-доступ подтверждён · Ожидание завершения</string>
+    <string name="result_complete">Выполнение завершено · Статус патчей в журнале</string>
+    <string name="result_failed">Ошибка выполнения · Код выхода: %1$d</string>
+    <string name="result_blocked">Попытка заблокирована · Проверьте предохранитель</string>
+</resources>
