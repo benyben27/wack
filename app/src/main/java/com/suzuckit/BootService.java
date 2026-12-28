@@ -76,6 +76,11 @@ public class BootService extends Service {
         }
     }
 
+    @Override public void onCreate() {
+        super.onCreate();
+        Locales.apply(this);
+    }
+
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (scheduled) return START_NOT_STICKY;
         if (!Prefs.bootEnabled(this)) {

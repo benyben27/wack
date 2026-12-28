@@ -8,6 +8,7 @@ import android.os.Handler;
 import android.provider.Settings;
 import android.text.Editable;
 import android.view.View;
+import android.widget.PopupMenu;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ScrollView;
@@ -22,13 +23,14 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
     private View warningBox;
     private ScrollView logScroll;
     private ImageView bootStatusChip;
-    private Button adbSettings, apply, selectAdbKey;
+    private Button adbSettings, apply, selectAdbKey, languageButton;
     private Switch generic, boot, adb, rootd, ncm, forceReneg;
     private boolean running;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         setTheme(R.style.SuzuckitScreen);
+        Locales.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         log = findViewById(R.id.log);
@@ -47,6 +49,8 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         forceReneg = findViewById(R.id.toggleForceReneg);
         adbSettings = findViewById(R.id.adbSettings);
         selectAdbKey = findViewById(R.id.btnSelectAdbKey);
+        languageButton = findViewById(R.id.languageButton);
+        languageButton.setOnClickListener(v -> showLanguageMenu());
         syncPreferences();
 
         boot.setOnClickListener(v -> {
@@ -151,6 +155,20 @@ public class MainActivity extends Activity implements ExploitRunner.Listener {
         forceReneg.setEnabled(Prefs.genericEnabled(this)
                 && Prefs.ncmBackportEnabled(this) && !running);
         selectAdbKey.setEnabled(!running);
+    }
+
+    private void showLanguageMenu() {
+        PopupMenu menu = new PopupMenu(this, languageButton);
+        menu.getMenu().add(0, 1, 0, R.string.language_english);
+        menu.getMenu().add(0, 2, 0, R.string.language_hebrew);
+        menu.getMenu().add(0, 3, 0, R.string.language_russian);
+        menu.setOnMenuItemClickListener(item -> {
+            String code = item.getItemId() == 2 ? "he" : item.getItemId() == 3 ? "ru" : "en";
+            Locales.setLanguage(this, code);
+            recreate();
+            return true;
+        });
+        menu.show();
     }
 
     private void selectAdbKey() {

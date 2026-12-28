@@ -2,6 +2,10 @@
 <resources>
     <string name="screen_title" translatable="false">WACK</string>
     <string name="screen_subtitle">Suzuki KR-7127M · Patch control</string>
+    <string name="language_setting">Language ▾</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_hebrew" translatable="false">עברית</string>
+    <string name="language_russian" translatable="false">Русский</string>
     <string name="guard_heading">Safety guard</string>
     <string name="guard_armed">Armed · One attempt available</string>
     <string name="guard_latched">Latched after an attempt. This does not mean the unit crashed. Re-arm only when stable.</string>
