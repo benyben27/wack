@@ -8,6 +8,8 @@ I wrote it to get wired Apple CarPlay working on my 2023 Suzuki Ignis with the s
 
 WACK is an independent, unofficial project. It is not affiliated with, endorsed by, or supported by Suzuki, Shayke's Accessories, SHERMANN, WAC, Apple, or Open Headunit.
 
+![Wired CarPlay working on the KR-7127M](docs/images/carplay-working.jpg)
+
 > [!WARNING]
 > **Install and test WACK only while parked.** The head unit can freeze completely and stay frozen until you power-cycle it. If this happens while driving, park safely before cycling power. Standby won't clear the freeze.
 
